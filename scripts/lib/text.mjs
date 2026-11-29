@@ -42,3 +42,7 @@ export function rakutenTime(s) {
 
 // 「2026-10-18」→「10/18」
 export const mdOf = (ymd) => `${Number(ymd.slice(5, 7))}/${Number(ymd.slice(8, 10))}`;
+
+// 「◯月が多め」と書いてよいか：出す月（keys）のどれもが2件以上のときだけ（1件の月がまざるときは書かない）
+// counts は { '2026-12': 3, ... } の形の月ごとの数の表
+export const oomeOK = (counts, keys) => keys.length > 0 && keys.every((k) => (counts[k] ?? 0) >= 2);
