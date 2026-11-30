@@ -501,10 +501,13 @@ const ykEntries = [
   .sort((a, b) => a.o.localeCompare(b.o) || a.name.localeCompare(b.name));
 const ykCard = (e, eager = false) => e.card(eager, { yk: { id: e.id, d: e.d }, op: e.op.join(' ') });
 const ykShelfShown = new Set(); // 棚が出た推しキャラのページ（ビルドの出力用）
+// その推しキャラのページ（/作品/推し/）に予約受付中の棚が出るか（ykShelf と同じ条件。ページを作る前でも数えられる）
+const ykFor = (path) => ykEntries.filter((e) => e.op.includes(path));
+const ykShelfOn = (path) => ykFor(path).length >= YK_MIN;
 // 推しキャラのページの「<呼び方>の予約受付中」の棚（4件より少ない推しには出さない）
 function ykShelf(path, label) {
-  const list = ykEntries.filter((e) => e.op.includes(path));
-  if (list.length < YK_MIN) return '';
+  if (!ykShelfOn(path)) return '';
+  const list = ykFor(path);
   ykShelfShown.add(path);
   return `<section class="shelf yk" id="yoyaku"><h2>${esc(label)}の予約受付中</h2><ul class="grid">${list.slice(0, YK_SHELF).map((e) => ykCard(e)).join('')}</ul></section>`;
 }
@@ -1120,9 +1123,12 @@ function gotouchiTeaser(n = 4) {
   return `<section class="dks s-gotouchi"><div class="hw"><h2>ご当地グッズ</h2><span class="stk stk-2" aria-hidden="true"></span></div>${grid(picks)}<p class="more"><a href="/gotouchi/">ご当地グッズを地域で選ぶ</a></p></section>`;
 }
 // 誕生日が近い推しキャラのグッズ
-// filt：送料込み・ラッピング対応でしぼりこめるようにする（誕生日カレンダーのページ）
+// filt：送料込み・ラッピング対応でしぼりこめるようにする（誕生日カレンダーのページ）。
+// 誕生日カレンダーでは、推しキャラのページに予約受付中の棚が出る推しだけ、その棚（#yoyaku）への1行も足す（トップには足さない）
 function birthdaySection(b, limit, eager = false, filt = false) {
-  return `<section class="dks s-birthday"><div class="hw"><h2>${esc(birthdayTitle(b))}</h2><span class="stk stk-2" aria-hidden="true"></span></div>${filt ? filterGrid(b.items, { show: limit, pool: 24, eager }) : grid(b.items.slice(0, limit), eager)}<p class="more"><a href="${esc(oshiHref(b.c, b.o))}">${esc(b.o.name)}のグッズをもっと見る</a></p></section>`;
+  const path = b.o.slug && oshiPageSet.has(`${b.c.slug}/${b.o.slug}`) ? `/${b.c.slug}/${b.o.slug}/` : '';
+  const yk = filt && path && ykShelfOn(path) ? `　<a href="${esc(path)}#yoyaku">${esc(b.o.name)}の予約受付中</a>` : '';
+  return `<section class="dks s-birthday"><div class="hw"><h2>${esc(birthdayTitle(b))}</h2><span class="stk stk-2" aria-hidden="true"></span></div>${filt ? filterGrid(b.items, { show: limit, pool: 24, eager }) : grid(b.items.slice(0, limit), eager)}<p class="more"><a href="${esc(oshiHref(b.c, b.o))}">${esc(b.o.name)}のグッズをもっと見る</a>${yk}</p></section>`;
 }
 
 // 予約受付中（全作品。トップ用）：締切・販売期間が14日以内のもの → 発売・発送が近い順（楽天市場と楽天ブックス）。
