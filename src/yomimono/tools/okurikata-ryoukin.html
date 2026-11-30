@@ -36,6 +36,8 @@ var m=['3辺の合計は'+s+'cmです。'];
 if(r.length){var tr=r.filter(function(x){return x[2]==='あり';});m.push('いちばん安いのは'+r[0][0]+'の'+yen(r[0][1])+'です。');
 if(r[0][2]!=='あり')m.push(tr.length?'追跡のあるものでは'+tr[0][0]+'の'+yen(tr[0][1])+'です。':(pk?'追跡があるのはゆうパックです。':''));}
 else m.push(pk?'表の郵便の方法には入らないので、ゆうパックの大きさです。':'ゆうパックの3辺の合計170cm・25kgもこえます。');
+if(pk&&r.length&&r[0][1]>840)m.push('ゆうパックは840円からなので、条件によってはこちらが安くなります。');
+if(T>3&&r.some(function(x){return x[0]==='レターパックプラス';}))m.push('レターパックプラスは、封筒に入れて閉じられるかを確かめてください。');
 if(!big&&r.length)m.push('14×9cmより小さい物は、定形外郵便なら6×12cm以上のあて名札を付けます。');
 f.querySelector('.fit-ans').textContent=m.join('');
 if(pk)r.push(['ゆうパック','840円から','あり']);
