@@ -10,7 +10,7 @@ import { judge } from './lib/filter.mjs';
 import { readJson } from './lib/util.mjs';
 import { loadWorks } from './lib/load-works.mjs';
 import { AREAS, prefId } from './lib/region.mjs';
-import { esc } from './lib/text.mjs';
+import { esc, oomeOK } from './lib/text.mjs';
 
 let failed = 0;
 const ok = (cond, msg) => {
@@ -772,6 +772,7 @@ if (process.env.DATA_LATEST) {
       const lis = [...fm.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1]);
       ok(fm && lis.length >= 2 && lis.length <= 5 && lis.every((t) => t.endsWith('。')) && fm.includes('<p class="asof">11月5日までに、このサイトが楽天市場で見つけた商品の記録から</p>') && ck.indexOf('kaikata/#yotei') < ck.indexOf(fm) && ck.indexOf(fm) < ck.indexOf('時点の価格') && ck.indexOf(fm) < ck.indexOf('<nav class="tsugi2"'), '福袋のメモ：ちいかわの福袋のページの下（買い方メモへの行のあと・つぎに見るより上）に2〜5行');
       ok(fm.includes('<a href="/chiikawa/yoyaku/">予約</a>の締切がいちばん近いのは12月10日') && fm.includes('受付中のものの発売・お届けは、12月'), '福袋のメモ：予約の締切と発売・お届けの月（予約はその作品の予約のページへ）');
+      ok(!fm.includes('が多め') && !oomeOK({ '2026-12': 1, '2027-01': 1 }, ['2026-12', '2027-01']) && !oomeOK({ '2026-12': 3, '2027-01': 1 }, ['2026-12', '2027-01']) && !oomeOK({ '2026-12': 1 }, ['2026-12']) && oomeOK({ '2026-12': 2, '2027-01': 2 }, ['2026-12', '2027-01']) && oomeOK({ '2026-12': 2 }, ['2026-12']) && !oomeOK({}, []), '福袋のメモ：「が多め」は出す月のどれもが2件以上のときだけ（1件の月がまざるときは付けない）');
       ok(fm && !/\d+\s*件/.test(fm), '福袋のメモに件数（数字＋件）が出ていない');
       ok(fm && [...fm.matchAll(/href="([^"]*)"/g)].every((m) => /^\/(?!\/)/.test(m[1])), '福袋のメモのリンクがこのサイトの中だけ');
       ok(fm && !/定価|[%％]\s*オフ|最安値|残りわずか|今だけ|お早めに/.test(fm), '福袋のメモに定価・%オフ・最安値・残りわずか・今だけ・お早めにがない');

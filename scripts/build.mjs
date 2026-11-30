@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { readJson, writeJson } from './lib/util.mjs';
 import { loadWorks } from './lib/load-works.mjs';
-import { esc, yen, mdOf, jstDate, jstMonthDay, jstMonthDayTime, normalize, rakutenTime } from './lib/text.mjs';
+import { esc, yen, mdOf, jstDate, jstMonthDay, jstMonthDayTime, normalize, rakutenTime, oomeOK } from './lib/text.mjs';
 import { CATEGORIES, categoryOf, productKey, reservationInfo, median, oshiMatcher, isAdult, isKids, isCollab, collabNames } from './lib/classify.mjs';
 import { cardHtml, marksFor, searchFormHtml, oshiChipsHtml, searchHref } from './lib/view.mjs';
 import { activeSeasons, seasonMatcher, nextBirthday, mdLabel } from './lib/season.mjs';
@@ -1806,7 +1806,7 @@ function fukuMemoLines(c, items, s) {
     .sort();
   if (months.length) {
     const ml = months.map((m) => `${m.slice(0, 4) !== today.slice(0, 4) ? `${Number(m.slice(0, 4))}年` : ''}${Number(m.slice(5, 7))}月`);
-    lines.push(`${resvWord}受付中のものの発売・お届けは、${joinTo(ml)}${months.length > 1 || byMonth[months[0]] >= 2 ? 'が多め' : ''}`);
+    lines.push(`${resvWord}受付中のものの発売・お届けは、${joinTo(ml)}${oomeOK(byMonth, months) ? 'が多め' : ''}`);
   }
   // ③ 予約の締切がいちばん近い日（商品名に書いてあるもの・今日より後）
   const dl = resv.filter((i) => i.resv.deadline && i.resv.deadline > today).sort((a, b) => a.resv.deadline.localeCompare(b.resv.deadline))[0];
