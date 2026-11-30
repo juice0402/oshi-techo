@@ -1,0 +1,35 @@
+{
+  "checked": "2026-11-30",
+  "items": [
+    {
+      "name": "日本郵便（主な郵便・荷物サービス 比較表）",
+      "url": "https://www.post.japanpost.jp/service/send/domestic/list/",
+      "used": "郵便の表（2025年11月1日時点）：定形110円・スマートレター210円・定形外の規格内140〜750円・規格外260〜1,750円・レターパックライト430円・プラス600円の大きさと重さ、追跡と届け方。荷物の表（2026年10月1日時点）：クリックポスト240円・ゆうパケット360円・ゆうパック840〜7,130円の大きさと重さ、追跡・土日配達・ポスト投かん"
+    },
+    {
+      "name": "日本郵便（クリックポスト）",
+      "url": "https://www.post.japanpost.jp/service/send/domestic/delivery/clickpost/",
+      "used": "全国一律240円・長さ34cm以内・3辺の合計60cm以内でポストに入るもの・最小14×9cm・厚さのめやす3cm・2kg以内・追跡あり・Yahoo! JAPAN ID か Amazon のアカウントが要る"
+    },
+    {
+      "name": "日本郵便（ゆうパケット）",
+      "url": "https://www.post.japanpost.jp/service/send/domestic/delivery/yu-packet/",
+      "used": "厚さ3cm以内360円・3辺の合計60cm以下・長辺34cm以内・1kgまで・2026年10月1日に基本運賃を変更・郵便局で専用あて名シールを受け取り切手と貼ってポストか郵便局から"
+    },
+    {
+      "name": "日本郵便（ゆうパケットポスト・ゆうパケットポストmini）",
+      "url": "https://www.post.japanpost.jp/service/send/domestic/delivery/e-shipping/yu-packetpost.html",
+      "used": "料金は対応するアプリ・サイトに載っている・専用箱の郵便局での販売は2026年3月31日で終了・発送用シールは郵便局ネットショップ・ポスト投かんだけ・2kg以下"
+    },
+    {
+      "name": "日本郵便（国内の料金表 手紙・はがき）",
+      "url": "https://www.post.japanpost.jp/send/domestic/charge/list/one_two.html",
+      "used": "定形外の規格内の重さごとの料金（50g 140円〜1kg 750円）と規格内の大きさ"
+    },
+    {
+      "name": "日本郵便（第一種郵便物 手紙・封書）",
+      "url": "https://www.post.japanpost.jp/service/send/domestic/mail/letter/",
+      "used": "定形の大きさ（14〜23.5cm・9〜12cm・厚さ1cm・50g）・規格外の大きさ（長辺60cm・3辺90cm・4kg）・規格内と規格外の重さごとの料金・小さい物は6×12cm以上のあて名札"
+    }
+  ]
+}

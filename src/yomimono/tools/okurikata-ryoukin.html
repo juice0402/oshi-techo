@@ -1,0 +1,44 @@
+<div class="fit" id="okuri">
+<p class="fit-mm"><label>長辺<input type="number" name="ol" inputmode="decimal" min="0.1" max="200" step="0.1" value="25">cm</label><label>短辺<input type="number" name="ow" inputmode="decimal" min="0.1" max="200" step="0.1" value="18">cm</label><label>厚さ<input type="number" name="ot" inputmode="decimal" min="0.1" max="100" step="0.1" value="2.5">cm</label></p>
+<p class="fit-mm"><label>重さ<input type="number" name="og" inputmode="numeric" min="1" max="30000" step="1" value="180">g</label></p>
+<div class="fit-out" aria-live="polite">
+<p class="fit-ans"></p>
+<table class="okuri-t"><thead><tr><th>送り方</th><th>料金</th><th style="white-space:nowrap">追跡</th></tr></thead><tbody></tbody></table>
+</div>
+</div>
+<script>(function(){
+var f=document.getElementById('okuri');if(!f)return;
+// 空・範囲の外・決まりの刻みでない数字のときは計算せず、直してほしいことを出す（長さは0.1cmまで、重さは1gまで）
+var bad='';
+function num(n,lo,hi,t,u,dec){var s=f.querySelector('input[name="'+n+'"]').value.trim(),x=Number(s);if(s!==''&&(dec?Math.abs(x*10-Math.round(x*10))<1e-9:Number.isInteger(x))&&x>=lo&&x<=hi)return x;if(!bad)bad=t+'は'+lo+'〜'+hi+u+(dec?'の数字（0.1'+u+'まで）':'の整数')+'で入れてください。';return 0;}
+// 料金は日本郵便の案内（2026年11月に確かめた）。重さはその数字までが同じ料金
+function step(g,tab){for(var i=0;i<tab.length;i++)if(g<=tab[i][0])return tab[i][1];return 0;}
+var KIKAKU=[[50,140],[100,180],[150,270],[250,320],[500,510],[1000,750]];
+var GAI=[[50,260],[100,290],[150,390],[250,450],[500,660],[1000,920],[2000,1350],[4000,1750]];
+function yen(x){return x.toLocaleString('ja-JP')+'円';}
+function run(){bad='';
+var L=num('ol',0.1,200,'長辺','cm',1),W=num('ow',0.1,200,'短辺','cm',1),T=num('ot',0.1,100,'厚さ','cm',1),g=num('og',1,30000,'重さ','g'),tb=f.querySelector('.okuri-t tbody');
+while(tb.firstChild)tb.removeChild(tb.firstChild);
+if(bad){f.querySelector('.fit-ans').textContent=bad;return;}
+var l=Math.max(L,W),w=Math.min(L,W),s=Math.round((l+w+T)*10)/10,big=l>=14&&w>=9,r=[];
+// 専用の封筒は、中身が封筒より小さいことをめやすにする
+if(big&&l<=23.5&&w<=12&&T<=1&&g<=50)r.push(['定形郵便',110,'なし']);
+if(l<25&&w<17&&T<=2&&g<=1000)r.push(['スマートレター',210,'なし']);
+if(l<=34&&s<=60&&T<=3&&g<=2000&&big)r.push(['クリックポスト',240,'あり']);
+if(l<=34&&w<=25&&T<=3&&g<=1000)r.push(['定形外郵便（規格内）',step(g,KIKAKU),'なし']);
+else if(l<=60&&s<=90&&g<=4000)r.push(['定形外郵便（規格外）',step(g,GAI),'なし']);
+if(l<=34&&s<=60&&T<=3&&g<=1000)r.push(['ゆうパケット',360,'あり']);
+if(l<34&&w<24.8&&T<=3&&g<=4000)r.push(['レターパックライト',430,'あり']);
+if(l<34&&w<24.8&&g<=4000)r.push(['レターパックプラス',600,'あり']);
+r.sort(function(a,b){return a[1]-b[1];});
+var pk=s<=170&&g<=25000;
+var m=['3辺の合計は'+s+'cmです。'];
+if(r.length){var tr=r.filter(function(x){return x[2]==='あり';});m.push('いちばん安いのは'+r[0][0]+'の'+yen(r[0][1])+'です。');
+if(r[0][2]!=='あり')m.push(tr.length?'追跡のあるものでは'+tr[0][0]+'の'+yen(tr[0][1])+'です。':(pk?'追跡があるのはゆうパックです。':''));}
+else m.push(pk?'表の郵便の方法には入らないので、ゆうパックの大きさです。':'ゆうパックの3辺の合計170cm・25kgもこえます。');
+if(!big&&r.length)m.push('14×9cmより小さい物は、定形外郵便なら6×12cm以上のあて名札を付けます。');
+f.querySelector('.fit-ans').textContent=m.join('');
+if(pk)r.push(['ゆうパック','840円から','あり']);
+r.forEach(function(x){var tre=document.createElement('tr');[x[0],typeof x[1]==='number'?yen(x[1]):x[1],x[2]].forEach(function(v){var td=document.createElement('td');td.textContent=v;if(v==='あり'||v==='なし')td.style.whiteSpace='nowrap';tre.appendChild(td);});tb.appendChild(tre);});}
+f.addEventListener('change',run);f.addEventListener('input',run);run();
+})();</script>
