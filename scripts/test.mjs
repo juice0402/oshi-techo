@@ -796,6 +796,18 @@ if (process.env.DATA_LATEST) {
       ok(!existsSync(join(out, 'bingo/2026-11/index.html')), '先月のまとめ：今の月のページは作らない');
       const old = rd('bingo/2025-08/index.html');
       ok(old && (process.env.SITE_MODE !== 'production' || /<meta name="robots" content="noindex,follow">/.test(old)) && !sm11.includes('/bingo/2025-08/'), '先月のまとめ：記録から消えた月もまとめから作り、印のある推しが10人より少ない月は noindex,follow でサイトマップから外す');
+      // つぎに見る：となりの月のまとめ（2025-08 ← 2026-09 → 2026-10。まとめのない月はとばす・自分のページへはつながない）
+      const nav = (h) => h.match(/<nav class="tsugi2" aria-label="つぎに見る"><h2>つぎに見る<\/h2><ul>(.*?)<\/ul><\/nav>/)?.[1] ?? '';
+      const row = (w, ym) => `<li><span>${w}</span><a href="/bingo/${ym}/">${Number(ym.slice(0, 4))}年${Number(ym.slice(5, 7))}月の入荷ビンゴのまとめ</a></li>`;
+      const sep = rd('bingo/2026-09/index.html');
+      ok(
+        nav(sep) === row('前の月のまとめ', '2025-08') + row('次の月のまとめ', '2026-10') &&
+          nav(old) === row('次の月のまとめ', '2026-09') &&
+          nav(sum) === row('前の月のまとめ', '2026-09') &&
+          [['2025-08', old], ['2026-09', sep], ['2026-10', sum]].every(([ym, h]) => !nav(h).includes(`/bingo/${ym}/`)) &&
+          main.indexOf('<a href="/bingo/">今月の入荷ビンゴ</a>') < main.indexOf('<nav class="tsugi2"'),
+        '先月のまとめ：つぎに見るに、となりの月のまとめ（いちばん古い月は次の月だけ・いちばん新しい月は前の月だけ・自分のページなし）',
+      );
       const f11 = feedCheck(rd('feed.xml'));
       ok(f11.good && f11.paths.includes('/bingo/2026-10/') && f11.dates[f11.paths.indexOf('/bingo/2026-10/')] === '2026-11-01T00:00:00+09:00' && !f11.paths.includes('/bingo/2025-08/'), '更新のお知らせ：検索に出す先月のまとめ（次の月の1日）は入れ、noindex のまとめの月（印のある推しが10人より少ない）は入れない');
       const bp11 = rd('bingo/index.html');
@@ -1204,7 +1216,7 @@ ok(broken.size === 0, `サイト内のリンク切れがない${broken.size ? `�
 
 // つぎに見る（行き止まりのページの終わりの道しるべ。docs/shikumi.md の「つぎに見る」）
 {
-  const WHY = ['このページに多い推しキャラ', '同じ作品のコラボ', '同じ作品のほかの推しキャラ', '発売前のもの', '読みもの', '同じテーマの読みもの', 'この記事に出てくる作品', '推し活カレンダー', 'コラボグッズ', '誕生日の飾り', '推しキャラの誕生日'];
+  const WHY = ['このページに多い推しキャラ', '同じ作品のコラボ', '同じ作品のほかの推しキャラ', '発売前のもの', '読みもの', '同じテーマの読みもの', 'この記事に出てくる作品', '推し活カレンダー', 'コラボグッズ', '誕生日の飾り', '推しキャラの誕生日', '前の月のまとめ', '次の月のまとめ'];
   const pathOf = (f) => `/${f.slice('dist/'.length).replace(/index\.html$/, '')}`;
   const navOf = (s) => s.match(/<nav class="tsugi2" aria-label="つぎに見る"><h2>つぎに見る<\/h2><ul>(.*?)<\/ul><\/nav>/)?.[1] ?? null;
   const bad = [];
@@ -1375,7 +1387,7 @@ if (process.env.DATA_BOOKS) {
   ok(sent?.init?.headers?.Referer === 'https://nyuka-techo.com/', '探す：Referer をつける（楽天の「許可されたWebサイト」の nyuka-techo.com）');
   const links = [...a.html.matchAll(/<a href="https:\/\/hb\.afl\.rakuten\.co\.jp\/hgc\/[^"]+" target="_blank" rel="sponsored nofollow noopener">/g)].length;
   ok(links === 2, `探す：中古と「〜風」を外して2件出す（${links}件）`);
-  ok(a.html.includes('<span class="tg">予約</span>') && a.html.includes('締切 11/30'), '探す：予約と締切の印が出る');
+  ok(a.html.includes('<span class="tg">予約</span>') && a.html.includes('締切 12/31'), '探す：予約と締切の印が出る（12/31 の締切は、いつ動かしても過ぎていない日）');
   ok(a.html.includes('<title>「ハチワレ」のちいかわグッズ｜'), '探す：タイトルに言葉が入る');
   ok(a.html.includes('value="ハチワレ"'), '探す：入れた言葉が欄に残る');
   ok(a.html.includes('<p class="asof">楽天市場で1,234件</p>') && /<p class="asof end">[^<]*時点の価格<\/p><\/section>/.test(a.html), '探す：件数は上、価格の時刻は結果のいちばん下');

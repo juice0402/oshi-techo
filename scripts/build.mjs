@@ -1782,8 +1782,13 @@ function bingoSummaryPage(ym) {
     body,
     lastmod: nextMonthDay(ym),
     noindex,
+    tsugi: [
+      { why: '前の月のまとめ', ym: bingoPast[bingoPast.indexOf(ym) + 1] },
+      { why: '次の月のまとめ', ym: bingoPast[bingoPast.indexOf(ym) - 1] },
+    ].map((r) => ({ why: r.why, links: r.ym ? [{ href: `/bingo/${r.ym}/`, text: `${ymLabel(r.ym)}の入荷ビンゴのまとめ` }] : [] })),
   });
 }
+// bingoPast は新しい順なので、前の月（古いほう）は1つうしろ・次の月は1つまえ。まとめのない月はとばす
 for (const ym of bingoPast) bingoSummaryPage(ym);
 
 // ---- 季節の特集（/作品/季節/ と /季節/） ----
