@@ -199,6 +199,7 @@ footer.ft.wrap::before{content:"";display:block;height:24px;margin:0 calc(50% - 
 main.sheet .yomi-body h2{margin-top:36px}
 .yomi-body h3,.gp h3{margin:22px 0 6px;font-size:16px;color:var(--ink)}
 .gp{position:relative}.gpk{position:absolute;right:0;top:-10px}.gp h3:has(~.gpk:not([hidden])){padding-right:7em}
+.gsv{margin:4px 0 0}.gsv button{min-height:44px;padding:0;border:0;background:none;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:var(--berry);text-decoration-thickness:1.5px;text-underline-offset:5px}
 .gtoc a[data-got]{padding:11px 10px;margin:0 -10px;text-decoration-line:none;background:var(--pen) no-repeat center/100% 34px}
 .yomi-body ul.dots{margin:.6em 0;padding:0 0 0 1.2em;line-height:1.8}
 .toc{margin:6px 0 20px;padding:4px 16px 12px;background:var(--lav2);border-radius:10px}
@@ -244,6 +245,8 @@ main.sheet .toc h2{margin:10px 0 4px}
 .kk-book th{width:1%;white-space:nowrap;font-size:13px;font-weight:700;color:var(--berry);background:var(--lav2)}.kk-book td a{font-weight:700}.kk-book td span{display:block;font-size:13px;line-height:1.6;color:var(--sub)}
 /* ご当地の見つけた記録の日付：「2026年」のあとでだけ折り返す（日付の途中で切らない） */
 .kk-book td.kd{word-break:keep-all}
+/* 見つけた記録の表の「持ってる」の県の名前：目次と同じペンの丸。日付が2行になっても県の名前の行に合わせて上から */
+.kk-book tr[data-got] th{background:var(--pen) no-repeat center 4px/100% 34px,var(--lav2)}
 .kk-flow{position:relative;list-style:none;margin:6px 0 0;padding:0 0 0 38px}
 .kk-flow::before{content:"";position:absolute;left:14px;top:12px;bottom:16px;border-left:1.5px dotted var(--berry)}
 .kk-flow li{position:relative;padding:0 0 12px}
