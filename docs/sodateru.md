@@ -351,7 +351,7 @@
 - マージ：する
 - 足した：育てる山の補充（自動・2026-11-21）
 
-### [ ] ご当地の一覧の「持ってる」県を、画像で保存
+### [x] ご当地の一覧の「持ってる」県を、画像で保存（#149）
 - やること：
   1. scripts/build.mjs のご当地の一覧（data-gk のあるページ）に、47都道府県の名前と id の並び（scripts/lib/region.mjs の AREAS の地方の順。県の名前と、localStorage と同じ「p- のないローマ字」の id だけ。ROMA を export するか、prefId の p- を外して使う）を、ページに埋めた JSON（`<script type="application/json" id="gkpref">`）で入れる。楽天の商品の情報は入れない
   2. 「持ってない県だけ」（.gmo）のすぐ下（.gmo のない県の少ない一覧では、build.mjs の toc のいちばん最後）に、ペンで書いたリストの形の「持ってる県を画像で保存」（はじめは hidden）を置く。src/gotouchi.js で、「持ってる」の県が1つ以上あり、canvas が使える端末だけ hidden を外す
