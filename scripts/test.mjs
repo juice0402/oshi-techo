@@ -945,6 +945,35 @@ if (process.env.DATA_LATEST) {
       [sn, sg2, ch2].every((h) => (h.match(/class="flt gmo"/g) ?? []).length === (h.includes('<nav class="gtoc"') ? 1 : 0) && (!h.includes('class="flt gmo"') || h.includes(GMO))) && sn.includes(GMO) && !readFileSync('dist/gotouchi/index.html', 'utf8').includes('gmo') && gjs.includes("document.querySelector('.gmo')") && !/only[^\n]*setItem|setItem[^\n]*only/.test(gjs),
       'ご当地の一覧：「持ってない県だけ」は目次のすぐ下に hidden で1つ。押したかどうかは残さない。ご当地のまとめには置かない',
     );
+    // 「持ってる県を画像で保存」（#149）：ご当地の一覧ごとに hidden で1つ（「持ってない県だけ」のすぐ下）。gkpref は47都道府県の id と名前だけ（商品名・値段・URL は入れない）
+    const gkp = (h) => {
+      try {
+        return JSON.parse(h.match(/<script type="application\/json" id="gkpref">(.*?)<\/script>/)?.[1] ?? 'null');
+      } catch {
+        return null;
+      }
+    };
+    ok(
+      [sn, sg2, ch2].every((h) => {
+        const g = gkp(h);
+        const flat = Array.isArray(g) ? g.flat() : [];
+        return (
+          (h.match(/class="gsv"/g) ?? []).length === 1 &&
+          h.includes('<p class="gsv" hidden data-gt="ご当地') &&
+          (!h.includes(GMO) || h.includes(GMO + '<p class="gsv" hidden')) &&
+          (h.match(/id="gkpref"/g) ?? []).length === 1 &&
+          g.length === 6 &&
+          flat.length === 47 &&
+          new Set(flat.map((q) => q[0])).size === 47 &&
+          flat.every((q) => Array.isArray(q) && q.length === 2 && /^[a-z]+$/.test(q[0]) && /^[\u4e00-\u9fff]{2,3}$/.test(q[1]))
+        );
+      }) &&
+        sn.includes('data-gt="ご当地スヌーピーの持ってる県"') &&
+        !/id="gkpref"|class="gsv"/.test(readFileSync('dist/gotouchi/index.html', 'utf8')) &&
+        gjs.includes("'oshi-gotouchi-' + KEY.slice(12) + '.png'") &&
+        (gjs.match(/setItem\(/g) ?? []).length === 2,
+      'ご当地の一覧：「持ってる県を画像で保存」は hidden で1つ、47都道府県の id と名前だけを埋める（商品の情報なし・ご当地のまとめには置かない・新しく残すものはない）',
+    );
     ok(readFileSync('dist/privacy/index.html', 'utf8').includes('ご当地グッズの一覧の「持ってる」のチェックも同じ'), 'ご当地の一覧のチェック：プライバシーポリシーに1文');
     // ご当地の一覧の「都道府県ごとの見つけた記録」（#107）：見本の記録（test/fixture-gotouchi-seen.json）にだけある長崎も文字で出る
     const kr = (h) => h.match(/<section id="kiroku"><h2>都道府県ごとの見つけた記録<\/h2><table class="kk-book">(.*?)<\/table><p class="asof">(.*?)<\/p><\/section>/)?.slice(1) ?? [];
