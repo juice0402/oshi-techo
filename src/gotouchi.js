@@ -109,7 +109,8 @@
         x.lineCap = 'round';
         x.lineWidth = 4;
         x.beginPath();
-        x.ellipse(l + S / 2, t + S / 2, S * 0.58, S * 0.56, -0.12, 0.25, Math.PI * 2 + 0.55);
+        if (x.ellipse) x.ellipse(l + S / 2, t + S / 2, S * 0.58, S * 0.56, -0.12, 0.25, Math.PI * 2 + 0.55);
+        else x.arc(l + S / 2, t + S / 2, S * 0.57, 0.25, Math.PI * 2 + 0.55);
         x.stroke();
       });
     });
