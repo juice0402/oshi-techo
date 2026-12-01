@@ -977,6 +977,21 @@ if (process.env.DATA_LATEST) {
   const bd = readFileSync('dist/tanjoubi/index.html', 'utf8');
   ok(bd.includes('<li><time>10月31日</time>') && bd.includes('<li><time>2月29日</time><a href="/search/?c=sanrio&amp;q=%E3%83%9D%E3%83%81%E3%83%A3%E3%83%83%E3%82%B3">ポチャッコ</a><span>サンリオ・うるう年生まれ</span></li>') && bd.includes('<span>絵本が生まれた日</span>'), '誕生日：カレンダーに近い順で並ぶ');
   ok(topHtml.includes('<a href="/tanjoubi/">推しキャラの誕生日</a>'), '誕生日：いちばん下にリンク');
+  // 誕生日が近い推しの節から、推しキャラのページの予約受付中の棚（#yoyaku）へ（#144）：棚があるページにだけ・トップには出さない
+  {
+    const secs = bd.match(/<section class="dks s-birthday">[\s\S]*?<\/section>/g) ?? [];
+    const shelfOn = (p) => existsSync(`dist${p}index.html`) && readFileSync(`dist${p}index.html`, 'utf8').includes('<section class="shelf yk" id="yoyaku">');
+    const bad = secs.filter((h) => {
+      const more = h.match(/<p class="more"><a href="([^"]+)">([^<]+)のグッズをもっと見る<\/a>(.*?)<\/p>/);
+      if (!more) return true;
+      const [, href, name, rest] = more;
+      const want = /^\/[^/?#]+\/[^/?#]+\/$/.test(href) && shelfOn(href);
+      return rest !== (want ? `\u3000<a href="${href}#yoyaku">${name}の予約受付中</a>` : '');
+    });
+    const topSecs = topHtml.match(/<section class="dks s-birthday">[\s\S]*?<\/section>/g) ?? [];
+    ok(secs.length > 0 && !bad.length && topSecs.every((h) => !h.includes('#yoyaku')), `誕生日：近い推しの節の「予約受付中」は、推しキャラのページに棚があるときだけ（${bad.length}件ずれ・トップには出さない）`);
+    ok(!bd.includes('/sanrio/hellokitty/#yoyaku') && !shelfOn('/sanrio/hellokitty/'), '誕生日：予約の棚がない推し（見本のハローキティ）には予約受付中の行を出さない');
+  }
   // 推し活カレンダー（今日から来月の終わりまで）と、スマホのカレンダーに入れるファイル（推しキャラの誕生日・季節のイベント・買い方メモの予定。楽天のデータは入れない）
   {
     const cal = readFileSync('dist/calendar/index.html', 'utf8');
