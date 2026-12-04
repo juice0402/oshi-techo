@@ -1,0 +1,33 @@
+<div class="fit" id="fanl">
+<p class="fit-mm"><label>封筒<select name="fk" style="margin:0 4px;padding:6px;font:inherit;color:inherit;border:1.5px solid var(--lav);border-radius:8px;background:#fff"><option value="23.5,12">長形3号</option><option value="20.5,9">長形4号</option><option value="16.2,11.4">洋形2号</option><option value="23.5,10.5">洋形4号</option><option value="19.7,11.9">角形8号</option><option value="33.2,24">角形2号</option><option value="">測った大きさ</option></select></label></p>
+<p class="fit-mm"><label>長辺<input type="number" name="fl" inputmode="decimal" min="0.1" max="100" step="0.1" value="23.5">cm</label><label>短辺<input type="number" name="fw" inputmode="decimal" min="0.1" max="100" step="0.1" value="12">cm</label></p>
+<p class="fit-mm"><label>厚さ<input type="number" name="ft" inputmode="decimal" min="0.1" max="30" step="0.1" value="0.3">cm</label><label>重さ<input type="number" name="fg" inputmode="numeric" min="1" max="4000" step="1" value="20">g</label></p>
+<p class="fit-ans" aria-live="polite"></p>
+</div>
+<script>(function(){
+var f=document.getElementById('fanl');if(!f)return;
+// 空・範囲の外・決まりの刻みでない数字のときは計算せず、直してほしいことを出す（長さは0.1cmまで、重さは1gまで）
+var bad='';
+function inp(n){return f.querySelector('[name="'+n+'"]');}
+function num(n,lo,hi,t,u,dec){var s=inp(n).value.trim(),x=Number(s);if(s!==''&&(dec?Math.abs(x*10-Math.round(x*10))<1e-9:Number.isInteger(x))&&x>=lo&&x<=hi)return x;if(!bad)bad=t+'は'+lo+'〜'+hi+u+(dec?'の数字（0.1'+u+'まで）':'の整数')+'で入れてください。';return 0;}
+// 料金は日本郵便の手紙の案内（2026年12月に確かめた）。重さはその数字までが同じ料金
+var KIKAKU=[[50,140],[100,180],[150,270],[250,320],[500,510],[1000,750]];
+var GAI=[[50,260],[100,290],[150,390],[250,450],[500,660],[1000,920],[2000,1350],[4000,1750]];
+function step(g,tab){for(var i=0;i<tab.length;i++)if(g<=tab[i][0])return tab[i];return null;}
+function run(){bad='';
+var L=num('fl',0.1,100,'長辺','cm',1),W=num('fw',0.1,100,'短辺','cm',1),T=num('ft',0.1,30,'厚さ','cm',1),g=num('fg',1,4000,'重さ','g'),a=f.querySelector('.fit-ans');
+if(bad){a.textContent=bad;return;}
+var l=Math.max(L,W),w=Math.min(L,W),s=Math.round((l+w+T)*10)/10,m=[];
+var teiSize=l>=14&&l<=23.5&&w>=9&&w<=12;
+if(teiSize&&T<=1&&g<=50){m.push('定形郵便で110円です。50gまであと'+(50-g)+'gです。');}
+else if(l<=34&&w<=25&&T<=3&&g<=1000){var k=step(g,KIKAKU);
+if(teiSize)m.push(T>1?'厚さが1cmをこえるので定形外郵便です。':'50gをこえるので定形外郵便です。');
+m.push('定形外郵便の規格内で、'+k[0]+'g以内の'+k[1]+'円です。');if(k[0]>g)m.push(k[0]+'gの区切りまであと'+(k[0]-g)+'gです。');}
+else if(l<=60&&s<=90&&g<=4000){var k2=step(g,GAI);m.push('定形外郵便の規格外で、'+k2[0]+'g以内の'+k2[1]+'円です。');}
+else m.push('定形外郵便の大きさ（長辺60cm・3辺の合計90cm・4kgまで）をこえます。');
+if(l<14||w<9)m.push('14×9cmより小さい物は、6×12cm以上のあて名札を付けます。');
+a.textContent=m.join('');}
+inp('fk').addEventListener('change',function(){var v=inp('fk').value;if(v){var p=v.split(',');inp('fl').value=p[0];inp('fw').value=p[1];}run();});
+['fl','fw'].forEach(function(n){inp(n).addEventListener('input',function(){inp('fk').value='';});});
+f.addEventListener('input',run);run();
+})();</script>

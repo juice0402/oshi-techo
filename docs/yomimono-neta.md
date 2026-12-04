@@ -53,7 +53,7 @@
 - [x] アクキーの金具の付けかえ（丸カン・チェーン）（PR #130・2026-11-23）
 - [x] ご当地キティの買える場所と集め方（PR #135・2026-11-27）
 - [x] グッズの送り方（交換・お譲り）（PR #143・2026-11-30）
-- [ ] ファンレターの書き方と送り方［atsumeru］— 推しにファンレターを送りたい人に。道具：封筒の大きさと重さから、定形か定形外かと切手の料金／資料：https://www.post.japanpost.jp/service/send/domestic/mail/letter/（定形の大きさ・50gまで110円）・https://www.horipro.co.jp/wp-content/uploads/2026/04/letter.pdf（事務所の受け取れない物の例）・https://faq.shueisha.co.jp/faq/show/20?category_id=2&site_domain=default（出版社の案内の例）。宛先は書かず「事務所や出版社の案内で確かめる」と書く。返事が来るとは書かない。棚：レターセット・封筒・シール
+- [x] ファンレターの書き方と送り方（PR #154・2026-12-04）
 - [ ] フラスタ（フラワースタンド）を連名で贈る［atsumeru］— 公演にお花を出したい人の段取り。道具：お花の代金・送料・人数から1人分と、集めるときの端数／資料：https://idolmaster-official.jp/news/01_16962（受け付ける公演の大きさの決まりの例。高さ180cm・底40×40cm）・https://www.ktv.jp/resource/event/yureyoka/pdf/info.pdf（回収つきの花屋だけの例）・https://setagaya-pt.jp/news/31338/（受け付けない会場の例）。公演ごとにちがうので3つの例（年つき）にして「公演の案内で確かめる」。お花の値段の例は作らない（入れる形にする）
 - [ ] ぬい撮り・アクスタ撮りの撮り方［tsukuru］— 小さなぬいやアクスタをスマホできれいに撮りたい人に。道具：撮る物の大きさとスマホからの距離から、背景の布や紙がどれくらいいるか（画角はメーカーの数字だけ。なければ入れる形）／資料：https://personal.canon.jp/articles/tips/flashguide/objects（カメラのメーカーの物撮りの解説。光のやわらげ方・白い紙）・https://support.apple.com/en-us/125089（スマホのカメラの焦点距離の例）・https://www.tnm.jp/modules/r_free_page/index.php?id=127（撮影の決まりがある施設の例）。棚：撮影用の背景布・スマホの三脚・小さなライト
 - [ ] 推しの写真のプリント（L判・2L・ましかく）［tsukuru］— 推しの写真やぬい撮りを印刷してアルバムに貼りたい人に。道具：プリントの判とアルバムの台紙の大きさから、1ページに何枚入るかと料金のめやす／資料：https://pg-sj-ja.fujifilm.com/price.html（写真の判の寸法と料金）・https://www.sej.co.jp/services/multicopy/print.html（コンビニのプリントの料金とましかく）・https://www.fujifilm.com/fb/ja/solutions/wide-variety/multicopy/howto-multicopy。ましかくの寸法は公式の数字が見つかったときだけ書く。棚：フォトアルバム・ポケットアルバム・写真の保護スリーブ
