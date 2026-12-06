@@ -156,6 +156,11 @@
       if (got[a.getAttribute('href').slice(3)]) a.setAttribute('data-got', '');
       else a.removeAttribute('data-got');
     });
+    // 見つけた記録の表：「持ってる」の県の名前にも同じペンの丸（いまの一覧に商品がない県も。行はかくさない）
+    [].forEach.call(document.querySelectorAll('#kiroku tr[data-p]'), function (r) {
+      if (got[r.getAttribute('data-p')]) r.setAttribute('data-got', '');
+      else r.removeAttribute('data-got');
+    });
     narrow();
     if (sv) sv.hidden = !PREFS.some(function (r) { return r.some(function (q) { return got[q[0]]; }); });
   };

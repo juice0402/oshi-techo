@@ -696,14 +696,15 @@ const gotouchiSeen = (() => {
 const PREF_NAME = Object.fromEntries(AREAS.flatMap((a) => a.prefs.map((p) => [prefId(p).slice(2), p])));
 const ymdJp = (ymd) => `${Number(ymd.slice(0, 4))}年<wbr>${Number(ymd.slice(5, 7))}月${Number(ymd.slice(8, 10))}日`;
 const MIN_KIROKU = 3; // 記録のある県がこれより少ないときは、表を出さない
-// ご当地の一覧の下の「都道府県ごとの見つけた記録」の表。北から南の順。いま商品のある県（here）はページの中の見出しへのリンク、ない県は文字だけ
+// ご当地の一覧の下の「都道府県ごとの見つけた記録」の表。北から南の順。いま商品のある県（here）はページの中の見出しへのリンク、ない県は文字だけ。
+// tr の data-p は県の id（ot-gotouchi-<作品> と同じ形）。gotouchi.js が「持ってる」の県の行に data-got を付ける
 function gotouchiKiroku(key, here, part) {
   const rec = gotouchiSeen[key] ?? {};
   const ids = PREF_IDS.filter((id) => rec[id]);
   if (ids.length < MIN_KIROKU) return '';
   const rows = ids.map((id) => {
     const name = esc(PREF_NAME[id]);
-    return `<tr><th scope="row">${here.has(`p-${id}`) ? `<a href="#p-${id}">${name}</a>` : name}</th><td class="kd">${ymdJp(rec[id].f)}</td><td class="kd">${ymdJp(rec[id].l)}</td></tr>`;
+    return `<tr data-p="${id}"><th scope="row">${here.has(`p-${id}`) ? `<a href="#p-${id}">${name}</a>` : name}</th><td class="kd">${ymdJp(rec[id].f)}</td><td class="kd">${ymdJp(rec[id].l)}</td></tr>`;
   });
   return `<section id="kiroku"><h2>都道府県ごとの見つけた記録</h2><table class="kk-book"><thead><tr><th scope="col">都道府県</th><th scope="col">初めて見つけた日</th><th scope="col">最後に見た日</th></tr></thead><tbody>${rows.join('')}</tbody></table><p class="asof">${TODAY_MD}までに、このサイトが楽天市場で見つけたご当地${esc(part)}の記録から</p></section>`;
 }
