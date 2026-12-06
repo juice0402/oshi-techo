@@ -58,6 +58,13 @@
       a.setAttribute('href', '/' + k + '/');
       a.textContent = cfg.oshi[k][0] + 'のグッズの新着へ';
       p.appendChild(a);
+      if (cfg.oshi[k][2] === 1) {
+        var y = document.createElement('a');
+        y.setAttribute('href', '/' + k + '/#yoyaku');
+        y.textContent = cfg.oshi[k][0] + 'の予約受付中';
+        p.appendChild(document.createTextNode('\u3000'));
+        p.appendChild(y);
+      }
       sec.appendChild(p);
       box.appendChild(sec);
     });

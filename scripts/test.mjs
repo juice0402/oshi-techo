@@ -680,6 +680,24 @@ for (const f of html) {
     ok(bcounts.every((n, i) => n > 0 && (i === 0 || bcounts[i - 1] >= n)), '入荷ビンゴ：/bingo/ のカードは今月の印が多い順');
     const cfg = JSON.parse(bp.match(/<script type="application\/json" id="bgcfg">([^<]*)<\/script>/)[1]);
     ok(cfg.now === '2026-10' && Object.keys(cfg.frames).length === 13 && Object.values(cfg.frames).every((u) => files.includes(join('dist', u.slice(1)))) && cfg.kinds.length === 9 && cfg.kinds[4] === null && cfg.oshi['chiikawa/hachiware'][0] === 'ハチワレ' && !/https?:|円/.test(JSON.stringify(cfg).replace(cfg.ring, '')), '入荷ビンゴ：/bingo/ がカードを作る材料（12か月と誕生日の額・種類・推しの名前だけ）');
+    const bgYk = Object.entries(cfg.oshi).filter(([, v]) => v[2] === 1).map(([k]) => k);
+    ok(
+      Object.values(cfg.oshi).every((v) => v.length === 3 && (v[2] === 0 || v[2] === 1)) &&
+        bgYk.length > 0 &&
+        Object.entries(cfg.oshi).every(([k, v]) => {
+          const f = join('dist', k, 'index.html');
+          return existsSync(f) && readFileSync(f, 'utf8').includes(' id="yoyaku"') === (v[2] === 1);
+        }) &&
+        bsecs.every((t) => {
+          const k = t.match(/data-k="([^"]+)"/)[1];
+          const at = bp.indexOf(t);
+          const body = bp.slice(at, bp.indexOf('</section>', at));
+          return body.includes(`<a href="/${k}/#yoyaku">${cfg.oshi[k][0]}の予約受付中</a>`) === (cfg.oshi[k][2] === 1);
+        }) &&
+        bsecs.some((t) => cfg.oshi[t.match(/data-k="([^"]+)"/)[1]][2] === 1) &&
+        readFileSync('src/bingo-page.js', 'utf8').includes("'/#yoyaku'"),
+      '入荷ビンゴ：/bingo/ の bgcfg の3つめ（0/1）は、その推しキャラのページに予約受付中の棚（id="yoyaku"）があるときだけ 1・見本のカードも同じ推しだけ #yoyaku への1行',
+    );
     for (let mo = 1; mo <= 12; mo++) if (mo !== 11) ok(existsSync(`src/art/bingo/frame-${mo}.webp`), `入荷ビンゴ：${mo}月の額の絵がある`);
     ok(existsSync('src/art/bingo/frame-birthday.webp'), '入荷ビンゴ：誕生日の額の絵がある');
     const pjs = readFileSync('src/bingo-page.js', 'utf8');
