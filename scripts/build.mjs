@@ -1691,15 +1691,15 @@ if (oshiPages.length) {
     .filter((x) => x.n > 0)
     .sort((a, b) => b.n - a.n || a.i - b.i)
     .slice(0, 3)
-    .map(({ p }) => bingoCardHtml({ key: `${p.c.slug}/${p.o.slug}`, label: p.label, frame: bingoFrame(p.o, m), card: bingo.months[bingoMonth][`${p.c.slug}/${p.o.slug}`], plain: true, more: `<p class="more"><a href="/${p.c.slug}/${p.o.slug}/">${esc(p.label)}のグッズの新着へ</a></p>` }))
+    .map(({ p }) => bingoCardHtml({ key: `${p.c.slug}/${p.o.slug}`, label: p.label, frame: bingoFrame(p.o, m), card: bingo.months[bingoMonth][`${p.c.slug}/${p.o.slug}`], plain: true, more: `<p class="more"><a href="/${p.c.slug}/${p.o.slug}/">${esc(p.label)}のグッズの新着へ</a>${ykShelfOn(`/${p.c.slug}/${p.o.slug}/`) ? `　<a href="/${p.c.slug}/${p.o.slug}/#yoyaku">${esc(p.label)}の予約受付中</a>` : ''}</p>` }))
     .join('');
-  // ブラウザでカードを作るための材料（絵の場所・種類の名前・推しの名前と誕生日の月）。商品の情報は入れない
+  // ブラウザでカードを作るための材料（絵の場所・種類の名前・推しの名前と誕生日の月・予約受付中の棚が出るかの 0/1）。商品の情報は入れない
   const cfg = {
     now: bingoMonth,
     ring: RING_SVG,
     kinds: CELLS.map((k) => (k ? { k, n: KINDS.find((y) => y.k === k).name, img: `/${bingoImg(k)}` } : null)),
     frames: Object.fromEntries([...Array.from({ length: 12 }, (_, i) => [String(i + 1), `/${bingoImg(`frame-${i + 1}`) || bingoImg('frame-11')}`]), ['b', `/${bingoImg('frame-birthday') || bingoImg('frame-11')}`]]),
-    oshi: Object.fromEntries(oshiPages.map((p) => [`${p.c.slug}/${p.o.slug}`, [p.label, p.o.birthday ? Number(p.o.birthday.slice(0, 2)) : 0]])),
+    oshi: Object.fromEntries(oshiPages.map((p) => [`${p.c.slug}/${p.o.slug}`, [p.label, p.o.birthday ? Number(p.o.birthday.slice(0, 2)) : 0, ykShelfOn(`/${p.c.slug}/${p.o.slug}/`) ? 1 : 0]])),
   };
   page({
     path: '/bingo/',
