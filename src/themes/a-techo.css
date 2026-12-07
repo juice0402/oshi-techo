@@ -165,6 +165,7 @@ main.sheet .idx+section h2,main.sheet .idx+.my+section h2,main.sheet .idx+.my[hi
 .bd time{color:var(--berry);font-variant-numeric:tabular-nums}
 .bd a{color:var(--ink);text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:var(--berry);text-decoration-thickness:1.5px;text-underline-offset:4px}
 .bd span{color:var(--sub)}
+.bd li[data-my] a{background:var(--pen) no-repeat center/100% 34px}
 .text p{line-height:1.85}
 
 section.memo{content-visibility:auto;contain-intrinsic-size:auto 560px}
