@@ -1,0 +1,39 @@
+<div class="fit" id="flwari">
+<p class="fit-mm"><label>お花の代金<input type="number" name="fh" inputmode="numeric" min="0" max="2000000" step="1">円</label></p>
+<p class="fit-mm"><label>配達と回収の料金<input type="number" name="fk" inputmode="numeric" min="0" max="2000000" step="1">円</label></p>
+<p class="fit-mm"><label>名札・振込の手数料など<input type="number" name="fs" inputmode="numeric" min="0" max="2000000" step="1">円</label></p>
+<p class="fit-mm"><label>人数<input type="number" name="fn" inputmode="numeric" min="2" max="100" step="1">人</label></p>
+<fieldset class="pick"><legend>1人から集める金額の区切り</legend>
+<label><input type="radio" name="fu" value="1"><span>1円</span></label>
+<label><input type="radio" name="fu" value="10"><span>10円</span></label>
+<label><input type="radio" name="fu" value="100" checked><span>100円</span></label>
+<label><input type="radio" name="fu" value="500"><span>500円</span></label>
+<label><input type="radio" name="fu" value="1000"><span>1,000円</span></label>
+</fieldset>
+<div class="fit-out" aria-live="polite">
+<p class="fit-ans"></p>
+<div class="fit-figs fit-1"><figure><svg class="fit-a" viewBox="0 0 100 10" role="img" aria-label="集まる金額を横の帯にして、かかるお金とあまる分で色を分けた"></svg><figcaption>集まる金額の帯（ピンクはかかるお金、水色はあまる分）</figcaption></figure></div>
+</div>
+</div>
+<script>(function(){
+var f=document.getElementById('flwari');if(!f)return;
+var NS='http://www.w3.org/2000/svg';
+// 空・範囲の外・整数でない数のときは計算せず、直してほしいことを出す
+var bad='';
+function num(n,t,lo,hi,u){var s=f.querySelector('input[name="'+n+'"]').value.trim(),x=Number(s);if(s!==''&&Number.isInteger(x)&&x>=lo&&x<=hi)return x;if(!bad)bad=s===''?t+'を入れてください。'+(u==='円'?'かからないときは0です。':''):t+'は'+lo+'〜'+hi+u+'の整数で入れてください。';return 0;}
+function el(svg,t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e;}
+function clear(svg){while(svg.firstChild)svg.removeChild(svg.firstChild);}
+function c(x){return x.toLocaleString('ja-JP');}
+function run(){bad='';
+var h=num('fh','お花の代金',0,2000000,'円'),k=num('fk','配達と回収の料金',0,2000000,'円'),s=num('fs','名札・振込の手数料など',0,2000000,'円'),n=num('fn','人数',2,100,'人'),e=f.querySelector('input[name="fu"]:checked'),u=e?+e.value:100,svg=f.querySelector('.fit-a');
+var T=h+k+s;
+if(!bad&&!T)bad='お花の代金か料金を入れてください。';
+if(bad){f.querySelector('.fit-ans').textContent=bad;clear(svg);return;}
+// 1人分 ＝ 合計÷人数。集める金額は、1人分を区切りの金額の倍数に切り上げる。あまり ＝ 集める金額×人数−合計
+var p=Math.ceil(T/n/u)*u,G=p*n,R=G-T,q=Math.ceil(T/(n-1)/u)*u,just=T%n===0;
+f.querySelector('.fit-ans').textContent='合計は'+c(T)+'円で、'+n+'人で割ると1人'+(just?c(T/n)+'円でちょうど割り切れます':'約'+c(Math.round(T/n*10)/10)+'円です')+'。'+c(u)+'円の区切りで集めると1人'+c(p)+'円、集まるのは'+c(G)+'円で、'+(R?c(R)+'円あまります':'あまりは出ません')+'。'+(n>2?'1人へって'+(n-1)+'人になると、1人'+c(q)+'円です。':'');
+clear(svg);el(svg,'rect',{x:0,y:0,width:100,height:10,'class':'fit-w'});
+el(svg,'rect',{x:0,y:0,width:T/G*100,height:10,'class':'fit-c fit-p'});
+if(R)el(svg,'rect',{x:T/G*100,y:0,width:R/G*100,height:10,'class':'fit-c fit-s'});}
+f.addEventListener('change',run);f.addEventListener('input',run);run();
+})();</script>
