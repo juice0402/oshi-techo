@@ -1747,12 +1747,13 @@ function bingoSummaryPage(ym) {
     first ? `いちばん早くビンゴになったのは${oshiLink(first)}（${esc(first.who.c.name)}）で、${bingoDay(first.b)}` : `${mo}月はビンゴになった推しキャラがいませんでした`,
     kinds[0] && `印がついた推しキャラがいちばん多い種類は${esc(kinds[0].name)}で、${s.kinds[kinds[0].k]}人`,
   ].filter(Boolean);
-  const table = (h, rows) => (rows.length ? `<section><h2>${h}</h2><table class="kk-book"><tbody>${rows.join('')}</tbody></table></section>` : '');
+  const table = (h, rows, id) => (rows.length ? `<section${id ? ` id="${id}"` : ''}><h2>${h}</h2><table class="kk-book"><tbody>${rows.join('')}</tbody></table></section>` : '');
   const body =
     `<section class="memo"><h2>${mo}月のまとめ</h2><ul>${lines.map((t) => `<li>${t}。</li>`).join('')}</ul><p class="asof">このサイトが${mo}月に初めて見つけたグッズの、推しキャラと種類と日付の記録から</p></section>` +
     table(
       '印が多かった推しキャラ',
       top.map((x, i) => `<tr><th>${i + 1}</th><td>${oshiLink(x)}<span>${esc(x.who.c.name)}・印${x.n}マス・${x.l ? `そろった列${x.l}` : 'そろった列なし'}</span></td></tr>`),
+      'oshi',
     ) +
     table(
       '作品ごとの印',

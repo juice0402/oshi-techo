@@ -52,9 +52,9 @@
     }
   }
 
-  // 誕生日カレンダー（/tanjoubi/）の「誕生日が近い順」：リンクの場所がわたしの推しと同じ行の li に data-my（ペンの丸は CSS）。
-  // 開いたときに一度だけ。並びと文は変えない・どこへも保存しない
-  if (my.length) [].forEach.call(document.querySelectorAll('ul.bd > li'), function (li) {
+  // 誕生日カレンダー（/tanjoubi/）の「誕生日が近い順」と、入荷ビンゴの先月のまとめ（/bingo/<年>-<月>/）の「印が多かった推しキャラ」（#oshi）：
+  // リンクの場所がわたしの推しと同じ行の li・tr に data-my（ペンの丸は CSS）。開いたときに一度だけ。並びと文は変えない・どこへも保存しない
+  if (my.length) [].forEach.call(document.querySelectorAll('ul.bd > li, #oshi tbody > tr'), function (li) {
     var a = li.querySelector('a');
     if (a && my.some(function (x) { return x.p === a.getAttribute('href'); })) li.setAttribute('data-my', '');
   });
