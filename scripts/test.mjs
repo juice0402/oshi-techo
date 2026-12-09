@@ -1322,6 +1322,17 @@ ok(broken.size === 0, `サイト内のリンク切れがない${broken.size ? `�
     const sd = navOf(readFileSync('dist/yomimono/saidan/index.html', 'utf8')) ?? '';
     ok(tj.includes('<li><span>誕生日の飾り</span><a href="/yomimono/saidan/">') && sd.includes('<li><span>推しキャラの誕生日</span><a href="/tanjoubi/">推しキャラの誕生日カレンダー</a></li>'), 'つぎに見る：/tanjoubi/ と祭壇の飾り方の記事は、おたがいへの行がある');
   }
+  // コラボグッズと推し活カレンダー（#162）：つぎに見るは本文の最後（時点の行の上）。行き先はできたページだけ
+  for (const [p, want] of [
+    ['collab/', [['推し活カレンダー', '/calendar/'], ['発売前のもの', '/yoyaku/']]],
+    ['calendar/', [['コラボグッズ', '/collab/'], ['推しキャラの誕生日', '/tanjoubi/'], ['発売前のもの', '/yoyaku/']]],
+  ]) {
+    if (!existsSync(`dist/${p}index.html`)) continue;
+    const h = readFileSync(`dist/${p}index.html`, 'utf8');
+    const nv = navOf(h) ?? '';
+    const exp = want.filter(([, to]) => existsSync(`dist${to}index.html`)).map(([w, to]) => `<li><span>${w}</span><a href="${to}">`);
+    ok(exp.length > 0 && nv.split('<li>').length - 1 === exp.length && exp.every((x) => nv.includes(x)) && /<\/nav>(?:<p class="asof end">[^<]*<\/p>)?\s*<\/main>/.test(h), `つぎに見る：/${p} の最後に決めた行（${want.map((x) => x[0]).join('・')}）`);
+  }
   // 見本データ（10月18日）ではハローキティの誕生日（11月1日）が30日以内：読みものの1本目は祭壇の飾り方
   if (process.env.DATA_LATEST && existsSync('dist/sanrio/hellokitty/index.html')) {
     ok(/<li><span>読みもの<\/span><a href="\/yomimono\/saidan\/">/.test(navOf(readFileSync('dist/sanrio/hellokitty/index.html', 'utf8')) ?? ''), 'つぎに見る：誕生日が30日以内の推しキャラのページは、読みものの1本目が祭壇の飾り方');
