@@ -809,6 +809,12 @@ if (process.env.DATA_LATEST) {
       ok(desc.length >= 80 && desc.length <= 120 && desc.includes('2026年10月') && /\d+人/.test(desc), `先月のまとめ：説明文はその月の数字を入れて80〜120字（${desc.length}字）`);
       ok(main.includes('<h2>印が多かった推しキャラ</h2>') && main.includes('<h2>作品ごとの印</h2>') && main.includes('<h2>種類ごとの推しキャラの人数</h2>') && main.includes('いちばん早くビンゴになったのはクロミ（サンリオ）で、10月5日') && main.includes('<a href="/chiikawa/hachiware/">ハチワレ</a><span>ちいかわ・印6マス・そろった列3</span>'), '先月のまとめ：上位の推し（推しキャラのページへ）・作品・種類・いちばん早いビンゴ');
       ok((main.match(/<table class="kk-book"><tbody>[\s\S]*?<\/tbody>/)?.[0].match(/<tr>/g) ?? []).length <= 10, '先月のまとめ：推しは上位10人まで');
+      {
+        const cssA = readFileSync('src/themes/a-techo.css', 'utf8');
+        const myJs = readFileSync('src/my.js', 'utf8');
+        ok(main.includes('<section id="oshi"><h2>印が多かった推しキャラ</h2>') && (main.match(/<section id=/g) ?? []).length === 1 && main.includes('<section><h2>作品ごとの印</h2>') && main.includes('<section><h2>種類ごとの推しキャラの人数</h2>'), '先月のまとめ：id="oshi" は「印が多かった推しキャラ」の section だけ（#160）');
+        ok(myJs.includes('#oshi tbody > tr') && /#oshi tr\[data-my\] td>a\{background:var\(--pen\) no-repeat center\/100% 34px\}/.test(cssA) && !/tr\[data-my\][^{]*\{[^}]*(padding|margin)/.test(cssA), '先月のまとめ：わたしの推しの行（data-my）の名前にペンの丸（background だけ・#160）');
+      }
       ok(main && !/rakuten|円|https?:|<img|\bitem\b/.test(main), '先月のまとめ：まとめのページに商品の情報がない（楽天の商品・値段・画像なし）');
       ok(main && !/件/.test(main), '先月のまとめ：件数（商品の数）が出ていない');
       ok(!existsSync(join(out, 'bingo/2026-11/index.html')), '先月のまとめ：今の月のページは作らない');
