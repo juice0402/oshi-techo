@@ -18,7 +18,7 @@ function num(n,lo,hi,st,t,u){var x=parseFloat(f.querySelector('input[name="'+n+'
 function el(svg,t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e;}
 function clear(svg){while(svg.firstChild)svg.removeChild(svg.firstChild);}
 function cm(x){return Math.round(x);}
-function draw(svg,w,hb,obj,s){clear(svg);var W=w*s,H=hb*s,oh=obj*s,ow=oh*0.7;
+function draw(svg,w,hb,obj,s){clear(svg);var W=w*s,H=hb*s,oh=obj*s,ow=Math.min(oh*0.7,W*0.9);
 el(svg,'rect',{x:(100-W)/2,y:(100-H)/2,width:W,height:H,'class':'fit-w'});
 el(svg,'rect',{x:50-ow/2,y:50-oh/2,width:ow,height:oh,rx:Math.min(ow,oh)*0.3,'class':'fit-p'});}
 function run(){bad='';
