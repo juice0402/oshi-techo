@@ -1,0 +1,43 @@
+<div class="fit" id="ndr">
+<p class="fit-mm"><label>撮る物の高さ<input type="number" name="h" inputmode="decimal" min="1" max="100" step="0.1" value="10">cm</label></p>
+<p class="fit-mm"><label>写真の縦のうち、撮る物が占める割合<input type="number" name="r" inputmode="numeric" min="10" max="100" step="1" value="50">%</label></p>
+<p class="fit-mm"><label>スマホから撮る物まで<input type="number" name="d" inputmode="numeric" min="2" max="300" step="1" value="20">cm</label></p>
+<p class="fit-mm"><label>撮る物から背景まで<input type="number" name="g" inputmode="numeric" min="0" max="300" step="1" value="20">cm</label></p>
+<p class="fit-mm"><label>写真<select name="o" style="margin:0 4px;padding:6px;font:inherit;color:inherit;border:1.5px solid var(--lav);border-radius:8px;background:#fff"><option value="t">縦の写真</option><option value="y">横の写真</option></select></label><label>縦横の比<select name="a" style="margin:0 4px;padding:6px;font:inherit;color:inherit;border:1.5px solid var(--lav);border-radius:8px;background:#fff"><option value="1.3333333">4:3</option><option value="1.7777778">16:9</option><option value="1">1:1</option></select></label></p>
+<div class="fit-out" aria-live="polite">
+<p class="fit-ans"></p>
+<div class="fit-figs"><figure><svg class="fit-a" viewBox="0 0 100 100" role="img" aria-label="入れた距離のまま撮ったときに、背景に写る範囲の四角と、その中の撮る物の大きさ"></svg><figcaption>入れた距離のまま</figcaption></figure><figure><svg class="fit-b" viewBox="0 0 100 100" role="img" aria-label="2倍のレンズで、同じ大きさに写る所まで離れたときに、背景に写る範囲の四角と、その中の撮る物の大きさ"></svg><figcaption>2倍のレンズで離れたとき（左と同じ縮尺）</figcaption></figure></div>
+</div>
+</div>
+<script>(function(){
+var f=document.getElementById('ndr');if(!f)return;
+var NS='http://www.w3.org/2000/svg';
+// 空・範囲の外・きざみに合わない数字のときは計算せず、直してほしいことを出す（高さは0.1cm、ほかは1きざみ）
+var bad='';
+function num(n,lo,hi,st,t,u){var x=parseFloat(f.querySelector('input[name="'+n+'"]').value);if(x>=lo&&x<=hi&&Math.abs(x/st-Math.round(x/st))<1e-9)return x;if(!bad)bad=t+'は'+lo+'〜'+hi+u+'の数字を'+(st<1?'0.1'+u+'きざみ':'整数')+'で入れてください。';return 0;}
+function el(svg,t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e;}
+function clear(svg){while(svg.firstChild)svg.removeChild(svg.firstChild);}
+function cm(x){return Math.round(x);}
+function draw(svg,w,hb,obj,s){clear(svg);var W=w*s,H=hb*s,oh=obj*s,ow=oh*0.7;
+el(svg,'rect',{x:(100-W)/2,y:(100-H)/2,width:W,height:H,'class':'fit-w'});
+el(svg,'rect',{x:50-ow/2,y:50-oh/2,width:ow,height:oh,rx:Math.min(ow,oh)*0.3,'class':'fit-p'});}
+function run(){bad='';
+var h=num('h',1,100,0.1,'撮る物の高さ','cm'),r=num('r',10,100,1,'撮る物が占める割合','%'),d=num('d',2,300,1,'スマホから撮る物まで','cm'),g=num('g',0,300,1,'撮る物から背景まで','cm');
+var a=parseFloat(f.querySelector('select[name="a"]').value),tate=f.querySelector('select[name="o"]').value==='t';
+var A=f.querySelector('.fit-a'),B=f.querySelector('.fit-b');
+if(bad){f.querySelector('.fit-ans').textContent=bad;clear(A);clear(B);return;}
+// 撮る物の所で写る縦の長さ ＝ 撮る物の高さ ÷ 占める割合。横は縦横の比から
+var hf=h/(r/100),wf=tate?hf/a:hf*a;
+// 背景の所では、スマホからの距離の比（(撮る物まで＋背景まで)÷撮る物まで）の分だけ広がる
+var k=(d+g)/d,hb=hf*k,wb=wf*k;
+// 2倍のレンズで同じ大きさに写すときは、撮る物までの距離をおよそ2倍にしたとして計算する
+var d2=d*2,k2=(d2+g)/d2,hb2=hf*k2,wb2=wf*k2;
+var s=['背景に写る範囲は、横約'+cm(wb)+'cm×縦約'+cm(hb)+'cmのめやすです。'];
+if(g>0)s.push('2倍のレンズで約'+d2+'cmまで離れて同じ大きさに写すと、横約'+cm(wb2)+'cm×縦約'+cm(hb2)+'cmです。');
+else s.push('背景を撮る物にくっつけているので、2倍のレンズで離れても写る範囲は同じです。');
+f.querySelector('.fit-ans').textContent=s.join('');
+// 絵：2つとも同じ縮尺。大きいほうの四角が枠の9割に入るようにする
+var sc=90/Math.max(wb,hb);
+draw(A,wb,hb,h*k,sc);draw(B,wb2,hb2,h*k2,sc);}
+f.addEventListener('change',run);f.addEventListener('input',run);run();
+})();</script>
