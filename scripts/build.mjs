@@ -2346,6 +2346,10 @@ if (collabWorks.length) {
   const names = collabWorks.slice(0, 3).map((c) => c.name);
   page({
     path: '/collab/',
+    tsugi: [
+      { why: '推し活カレンダー', links: [{ href: '/calendar/', text: '発売日と予約の締切のカレンダー' }] },
+      { why: '発売前のもの', links: [{ href: '/yoyaku/', text: '推しグッズの予約帳' }] },
+    ],
     crumbs: [{ name: 'トップ', path: '/' }, { name: 'コラボグッズの新着', path: '/collab/' }],
     title: `キャラクターのコラボグッズの新着（${names.join('・')}${collabWorks.length > 3 ? 'など' : ''}）｜${settings.siteName}`,
     description: sentence(
@@ -2489,6 +2493,11 @@ if (calEntries.length) {
   const srcNote = [calEntries.some((e) => e.o === 3) && '発売日は楽天ブックス', calEntries.some((e) => e.o === 4) && '締切は商品名に書いてあるもの'].filter(Boolean).join('、');
   page({
     path: '/calendar/',
+    tsugi: [
+      { why: 'コラボグッズ', links: [{ href: '/collab/' }] },
+      { why: '推しキャラの誕生日', links: [{ href: '/tanjoubi/', text: '推しキャラの誕生日カレンダー' }] },
+      { why: '発売前のもの', links: [{ href: '/yoyaku/', text: '推しグッズの予約帳' }] },
+    ],
     crumbs: [{ name: 'トップ', path: '/' }, { name: '推し活カレンダー', path: '/calendar/' }],
     title: `推し活カレンダー（${calMonths}）グッズの発売日・予約の締切・推しキャラの誕生日｜${settings.siteName}`,
     description: (() => {
