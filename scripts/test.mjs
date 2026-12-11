@@ -1417,6 +1417,23 @@ if (process.env.DATA_BOOKS) {
   const calCards = [...cal.matchAll(/<li [^>]*>/g)].map((m) => m[0]).filter((l) => l.includes('data-o='));
   ok((cal.match(/class="flt hbf"/g) ?? []).length === 1 && cal.indexOf(hbfDiv) >= 0 && cal.indexOf(hbfDiv) < cal.indexOf('<h2>2026年10月</h2>'), '発売日カレンダー：「わたしの推しだけ」は最初の月の見出しの上に、隠したしぼりこみのチェック欄で');
   ok(calCards.length > 0 && calCards.every((l) => /data-o="(\/chiikawa\/[a-z0-9-]+\/ ?)+"/.test(l)), '発売日カレンダー：推しキャラに当たるカードに、同じ作品の推しキャラのページの場所（data-o）');
+  // 「予約した」（#164）：予約帳にある本（予約受付中）のカードにだけ、/yoyaku/ と同じ data-y と「予約した」。ないカードには付けない
+  const ykBtn = '</a><button type="button" class="ykb" aria-pressed="false" hidden>予約した</button></li>';
+  const ykCardsOf = (html) => [...html.matchAll(/<li(?: [^>]*)?>[\s\S]*?<\/li>/g)].map((m) => m[0]).filter((c) => c.includes('<a href='));
+  const ykCheck = (html, where, prefix) => {
+    const cards = ykCardsOf(html);
+    const withY = cards.filter((c) => /^<li [^>]*data-y="/.test(c));
+    ok(withY.length > 0 && withY.every((c) => new RegExp(`^<li [^>]*data-y="${prefix}[^"]+" data-yd="(\\d{4}-\\d\\d(-\\d\\d)?)?"`).test(c) && c.endsWith(ykBtn)), `${where}：予約受付中のカードに「予約した」（/yoyaku/ と同じ data-y の形）`);
+    ok(cards.filter((c) => !/^<li [^>]*data-y="/.test(c)).every((c) => !c.includes('class="ykb"')), `${where}：予約帳にないカードには「予約した」を付けない`);
+    return withY.map((c) => c.match(/data-y="([^"]+)"/)[1]);
+  };
+  const calY = ykCheck(cal, '発売日カレンダー', 'b:');
+  ok(ykCardsOf(cal).some((c) => !c.includes('data-y=')), '発売日カレンダー：予約受付中でない本のカードもある（見本データ）');
+  if (existsSync('dist/yoyaku/index.html')) {
+    const ymAll = readFileSync('dist/yoyaku/index.html', 'utf8');
+    ok(calY.every((y) => ymAll.includes(`data-y="${y}"`)), '発売日カレンダー：「予約した」の id は /yoyaku/ の同じ商品のカードと同じ');
+  }
+  if (existsSync('dist/chiikawa/yoyaku/index.html')) ykCheck(readFileSync('dist/chiikawa/yoyaku/index.html', 'utf8'), '作品の予約受付中', '[mb]:');
   const myJsHb = readFileSync('src/my.js', 'utf8');
   ok(myJsHb.includes("document.querySelector('.hbf')") && !/setItem\([^)]*hb/.test(myJsHb), '発売日カレンダー：「わたしの推しだけ」は src/my.js が動かし、押したかどうかは保存しない');
   ok(readFileSync('dist/about/index.html', 'utf8').includes('<p class="fl">発売日カレンダー　<a href="/chiikawa/hatsubai/">ちいかわ</a>'), 'いちばん下に発売日カレンダーへのリンク');

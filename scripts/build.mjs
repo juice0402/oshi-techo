@@ -433,7 +433,9 @@ function bookCell(b, eager, { yk = null, op = '' } = {}) {
   return cardHtml(b, { tag: b.avail === 5 ? '予約' : '', note: releaseNote(b), eager, shop: b.maker, go: '楽天ブックスで見る', size: 120, yk, op });
 }
 // op：カードの data-o に、当たる推しキャラのページの場所を入れる（発売日カレンダーの「わたしの推しだけ」。oshiHits は下で決まる）
-const bookGrid = (list, eagerFirst = false, op = false) => `<ul class="grid">${list.map((b, i) => bookCell(b, eagerFirst && i < 4, op ? { op: bookOp(b) } : {})).join('')}</ul>`;
+// yk：予約帳にある本（ykById。予約受付中のもの）のカードにだけ「予約した」（#164 発売日カレンダーと作品の予約受付中）。渡さないときは今と同じ HTML
+const bookGrid = (list, eagerFirst = false, op = false, yk = false) =>
+  `<ul class="grid">${list.map((b, i) => bookCell(b, eagerFirst && i < 4, { ...(op ? { op: bookOp(b) } : {}), ...(yk && ykById.has(`b:${b.code}`) ? { yk: ykById.get(`b:${b.code}`) } : {}) })).join('')}</ul>`;
 // 楽天ブックスで予約受付中のグッズ（おもちゃと、カレンダー・手帳）。これから発売のものだけ、発売日の順
 const isGoodsBook = (b) => b.kind === 'おもちゃ' || /カレンダー|手帳|ダイアリー/.test(b.name);
 const booksYoyaku = (slug) =>
@@ -500,6 +502,9 @@ const ykEntries = [
   .map((e) => ({ ...e, op: oshiHits.filter((h) => h.c === e.c && h.hit(e.name)).map((h) => h.path) }))
   .sort((a, b) => a.o.localeCompare(b.o) || a.name.localeCompare(b.name));
 const ykCard = (e, eager = false) => e.card(eager, { yk: { id: e.id, d: e.d }, op: e.op.join(' ') });
+// 予約帳と同じ id（楽天市場は m:<商品の番号>・楽天ブックスは b:<本の番号>）から { id, d } を引く（#164。id と d の決め方は ykEntries のまま）
+const ykById = new Map(ykEntries.map((e) => [e.id, { id: e.id, d: e.d }]));
+const ykOf = (it) => (ykById.has(`m:${it.code}`) ? { yk: ykById.get(`m:${it.code}`) } : {});
 const ykShelfShown = new Set(); // 棚が出た推しキャラのページ（ビルドの出力用）
 // その推しキャラのページ（/作品/推し/）に予約受付中の棚が出るか（ykShelf と同じ条件。ページを作る前でも数えられる）
 const ykFor = (path) => ykEntries.filter((e) => e.op.includes(path));
@@ -1572,8 +1577,9 @@ for (const c of chars) {
       h1: `${c.name}グッズの予約受付中`,
       count: Y.total,
       body:
-        (Y.market.length ? section(both ? '楽天市場の予約' : '', Y.market.slice(0, settings.listItems), { eager: true }) : '') +
-        (Y.books.length ? `<section>${both ? '<h2>楽天ブックスの予約（発売日の順）</h2>' : ''}${bookGrid(Y.books.slice(0, settings.listItems), !Y.market.length)}</section>` : '') +
+        // 予約帳にあるカードにだけ「予約した」（#164。ykShelf と /yoyaku/ と同じく、その場で組む。section()・grid() は変えない）
+        (Y.market.length ? `<section>${both ? '<h2>楽天市場の予約</h2>' : ''}<ul class="grid">${Y.market.slice(0, settings.listItems).map((it, i) => cell(it, i < 4, ykOf(it))).join('')}</ul></section>` : '') +
+        (Y.books.length ? `<section>${both ? '<h2>楽天ブックスの予約（発売日の順）</h2>' : ''}${bookGrid(Y.books.slice(0, settings.listItems), !Y.market.length, false, true)}</section>` : '') +
         '<p class="asof">締切は商品名に書いてあるもの、販売期間と発売日は楽天の情報です</p>' +
         (ykGroups.length ? '<p class="more"><a href="/yoyaku/">全作品の予約帳（発売の月ごと）</a></p>' : '') +
         // 時刻はいちばん下に1行（楽天市場があればその時刻。楽天ブックスはそのすぐあとに集めている）
@@ -2578,9 +2584,9 @@ for (const c of calChars) {
     booksAt() +
     '<div class="flt hbf" hidden><p class="oc">しぼりこむ</p><ul class="chips"><li><button type="button" aria-pressed="false">わたしの推しだけ</button></li></ul></div>' +
     months
-      .map((m, i) => `<section><h2>${esc(m)}</h2>${bookGrid(cal.upcoming.filter((b) => groupOf(b) === m), i === 0, true)}</section>`)
+      .map((m, i) => `<section><h2>${esc(m)}</h2>${bookGrid(cal.upcoming.filter((b) => groupOf(b) === m), i === 0, true, true)}</section>`)
       .join('') +
-    (cal.recent.length ? `<section><h2>最近発売したもの</h2>${bookGrid(cal.recent.slice(0, settings.listItems), !months.length, true)}</section>` : '') +
+    (cal.recent.length ? `<section><h2>最近発売したもの</h2>${bookGrid(cal.recent.slice(0, settings.listItems), !months.length, true, true)}</section>` : '') +
     hatsubaiMemoSection(c, cal);
   page({
     path,
