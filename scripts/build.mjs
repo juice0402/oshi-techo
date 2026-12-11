@@ -2579,14 +2579,16 @@ for (const c of calChars) {
   const cal = calendarFor(c.slug);
   const path = `/${c.slug}/hatsubai/`;
   const months = [...new Set(cal.upcoming.map(groupOf))];
-  // 「わたしの推しだけ」は /yoyaku/ と同じチェック欄。はじめは隠し、わたしの推しに当たるカードがある端末だけ src/my.js が出す（どこにも送らない）
+  // 「わたしの推しだけ」「予約したものだけ」は /yoyaku/ と同じチェック欄。はじめは隠し、わたしの推しに当たるカードがある端末・
+  // ot-yoyaku にある商品がこのページにある端末だけ src/my.js が出す（どこにも送らない）
   const body =
     booksAt() +
-    '<div class="flt hbf" hidden><p class="oc">しぼりこむ</p><ul class="chips"><li><button type="button" aria-pressed="false">わたしの推しだけ</button></li></ul></div>' +
+    '<div class="flt hbf" hidden><p class="oc">しぼりこむ</p><ul class="chips"><li><button type="button" aria-pressed="false">わたしの推しだけ</button></li><li hidden><button type="button" aria-pressed="false">予約したものだけ</button></li></ul></div>' +
     months
       .map((m, i) => `<section><h2>${esc(m)}</h2>${bookGrid(cal.upcoming.filter((b) => groupOf(b) === m), i === 0, true, true)}</section>`)
       .join('') +
     (cal.recent.length ? `<section><h2>最近発売したもの</h2>${bookGrid(cal.recent.slice(0, settings.listItems), !months.length, true, true)}</section>` : '') +
+    '<p class="asof hb-none" hidden>えらんだ条件に合う予約受付中のグッズは、このページにはありません</p>' +
     hatsubaiMemoSection(c, cal);
   page({
     path,
