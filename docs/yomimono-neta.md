@@ -55,7 +55,7 @@
 - [x] グッズの送り方（交換・お譲り）（PR #143・2026-11-30）
 - [x] ファンレターの書き方と送り方（PR #154・2026-12-04）
 - [x] フラスタ（フラワースタンド）を連名で贈る（PR #157・2026-12-07）
-- [ ] ぬい撮り・アクスタ撮りの撮り方［tsukuru］— 小さなぬいやアクスタをスマホできれいに撮りたい人に。道具：撮る物の大きさとスマホからの距離から、背景の布や紙がどれくらいいるか（画角はメーカーの数字だけ。なければ入れる形）／資料：https://personal.canon.jp/articles/tips/flashguide/objects（カメラのメーカーの物撮りの解説。光のやわらげ方・白い紙）・https://support.apple.com/en-us/125089（スマホのカメラの焦点距離の例）・https://www.tnm.jp/modules/r_free_page/index.php?id=127（撮影の決まりがある施設の例）。棚：撮影用の背景布・スマホの三脚・小さなライト
+- [x] ぬい撮り・アクスタ撮りの撮り方（PR #167・2026-12-11）
 - [ ] 推しの写真のプリント（L判・2L・ましかく）［tsukuru］— 推しの写真やぬい撮りを印刷してアルバムに貼りたい人に。道具：プリントの判とアルバムの台紙の大きさから、1ページに何枚入るかと料金のめやす／資料：https://pg-sj-ja.fujifilm.com/price.html（写真の判の寸法と料金）・https://www.sej.co.jp/services/multicopy/print.html（コンビニのプリントの料金とましかく）・https://www.fujifilm.com/fb/ja/solutions/wide-variety/multicopy/howto-multicopy。ましかくの寸法は公式の数字が見つかったときだけ書く。棚：フォトアルバム・ポケットアルバム・写真の保護スリーブ
 - [ ] ぬいの服を作る（型紙のとり方と大きさ合わせ）［tsukuru］— ぬいの服を自分で作りたい人に。道具：ぬいを測った数字と型紙の数字から、型紙を何%に拡大・縮小するか（コピー機の倍率の形）／資料：https://www.brother.co.jp/product/hsm/magazine/kiji226/（ミシンのメーカーの、ぬいの服の型のとり方）・https://www.yuzawaya.shop/html/page188.html（手芸店のぬい服の作り方の一覧）。倍率の式は「測った数字÷型紙の数字」で、縫いしろは倍率をかけないことをメーカーの解説で確かめてから書く（確かめられなければ書かない）。nuikatsu の記事と重ねず、作り方だけ。棚：ぬい服の型紙・布・手芸用のはさみ
 - [ ] グッズを日焼け・湿気・ほこりから守る［tsukuru］— 集めたグッズを長く飾ったりしまったりしたい人に。道具：ケースの大きさ（縦・横・奥行）から容積と、乾燥剤がいくつ要るか（メーカーの「1Lまでに1個」の形）／資料：https://www.bunka.go.jp/seisaku/bijutsukan_hakubutsukan/shoninshisetsu/pdf/94247401_01.pdf（文化庁。展示のケースの温度・湿度・明るさのめやす）・https://www.tobunken.go.jp/ccr/pdf/50/5001.pdf（東京文化財研究所）・https://products.st-c.co.jp/detail/409/（乾燥剤のメーカーの量と交換）。博物館のめやすは「家での決まりではない」と書く。kazari の記事と重ねない。棚：UVカットのコレクションケース・乾燥剤・アクリルのほこりよけ

@@ -1,0 +1,30 @@
+{
+  "checked": "2026-12-11",
+  "items": [
+    {
+      "name": "キヤノン（今日からできる表現テクニック－物撮り編－）",
+      "url": "https://personal.canon.jp/articles/tips/flashguide/objects",
+      "used": "2023年10月13日の解説。ストロボと商品のあいだに半透明のビニール袋を置いて、強く光る所をおさえ質感や模様をやわらかく出す、白い画用紙やスケッチブックを立てて暗い側を明るくする、横から光を当てるときは反対側に白い紙を置くと影がやわらぐ、料理では白い壁やスケッチブック・ノート・ハンカチに光を返す"
+    },
+    {
+      "name": "キヤノン（光を意識すると、テーブルフォトはこんなに変わる）",
+      "url": "https://personal.canon.jp/articles/beginner/camera-beginner/tips-light",
+      "used": "2020年12月28日の解説。窓の位置やその日の天気で変わるので光の当たり方を確かめる、午後の光が強すぎるときはカーテンで減らす、光が強いと白く飛ぶ、光と物のあいだに物を置きすぎると影が濃くなりすぎる"
+    },
+    {
+      "name": "Apple（iPhone 17 - Tech Specs）",
+      "url": "https://support.apple.com/en-us/125089",
+      "used": "2026年12月に確かめた。メイン26mm・2倍の望遠52mm・超広角13mmで視野角120°、48MPのマクロ写真"
+    },
+    {
+      "name": "Apple（Take macro photos and videos with your iPhone camera）",
+      "url": "https://support.apple.com/guide/iphone/iphfaacf2eb0/26/ios",
+      "used": "2026年12月に確かめた。対応する機種では超広角のカメラでマクロ写真を撮り、2cmまで近づける。近づくと自動で超広角に切りかわる"
+    },
+    {
+      "name": "ソニー（3分でわかるαレンズのヒミツ TIPS：焦点距離 編）",
+      "url": "https://www.sony.jp/feature/contents/a/3minutes_focallength_lp/",
+      "used": "2026年12月に確かめた。焦点距離が短いほど広い範囲を、長いほど狭い範囲を切り取る。焦点距離が長いほど背景が大きく写る"
+    }
+  ]
+}
