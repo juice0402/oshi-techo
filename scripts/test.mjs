@@ -796,6 +796,17 @@ if (process.env.DATA_LATEST) {
       ok(fm && !/定価|[%％]\s*オフ|最安値|残りわずか|今だけ|お早めに/.test(fm), '福袋のメモに定価・%オフ・最安値・残りわずか・今だけ・お早めにがない');
       ok(!sr.includes('福袋のメモ') && !hub.includes('福袋のメモ'), '福袋のメモ：2行より少ない作品と /fukubukuro/ には出さない');
     }
+    // 「予約した」（#171）：作品の福袋のページは、予約帳にある商品（ykById）のカードにだけ /yoyaku/ と同じ data-y と「予約した」。並べかえの一覧（data-sort）の中のカードにつく
+    {
+      const ykBtn = '</a><button type="button" class="ykb" aria-pressed="false" hidden>予約した</button></li>';
+      const grid = ck.match(/<ul class="grid" data-sort>[\s\S]*?<\/ul>/)?.[0] ?? '';
+      const cards = [...grid.matchAll(/<li [^>]*>[\s\S]*?<\/li>/g)].map((m) => m[0]);
+      const withY = cards.filter((c) => /^<li [^>]*data-y="/.test(c));
+      ok(withY.some((c) => /^<li [^>]*data-y="m:fukut:1" data-yd=""/.test(c)) && withY.every((c) => /^<li [^>]*data-y="m:[^"]+" data-yd="(\d{4}-\d\d(-\d\d)?)?"/.test(c) && c.endsWith(ykBtn)), '福袋：作品の福袋のページの予約のカード（見本の fukut:1・発送の時期は発売の時期にしない）に「予約した」');
+      ok(cards.some((c) => !c.includes('data-y=')) && cards.filter((c) => !c.includes('data-y=')).every((c) => !c.includes('class="ykb"')) && (ck.match(/class="ykb"/g) ?? []).length === withY.length, '福袋：予約帳にないカードには「予約した」を付けない');
+      ok(!hub.includes('class="ykb"') && !hub.includes('data-y=') && !sr.includes('data-y="m:fukut:1"'), '福袋：/fukubukuro/ のまとめには「予約した」を付けない');
+    }
+    ok(!readFileSync('dist/chiikawa/christmas/index.html', 'utf8').includes('class="ykb"'), '季節の特集：福袋でない作品の特集のページには「予約した」を付けない');
     const hw11 = rd('chiikawa/hachiware/index.html');
     const fr11 = (h) => h.match(/<img class="bg-frame" src="\/art\/bingo-([a-z0-9-]+)-[0-9a-f]{8}\.webp"/)?.[1];
     ok(fr11(hw11) === 'frame-11' && fr11(rd('sanrio/hellokitty/index.html')) === (existsSync('src/art/bingo/frame-birthday.webp') ? 'frame-birthday' : 'frame-11') && rd('bingo/index.html').includes('"now":"2026-11"'), '入荷ビンゴ：月をかえると額が切りかわり、誕生日の月の推し（ハローキティ 11/1）は誕生日の額');

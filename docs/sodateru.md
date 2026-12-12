@@ -458,7 +458,7 @@
 - マージ：する
 - 足した：育てる山の補充（自動・2026-12-02）
 
-### [ ] 作品の福袋のページ（/<作品>/fukubukuro/）の予約のカードに「予約した」
+### [x] 作品の福袋のページ（/<作品>/fukubukuro/）の予約のカードに「予約した」（#171）
 - やること：
   1. scripts/build.mjs の季節の特集の作品ごとのページ（seasonWorkPage・1837〜1880行あたり。福袋は gift でないので sortGrid）で、福袋（seasons.json の slug が fukubukuro）のときだけ、ykById（前の項目で作る Map）にある商品（m:<商品の番号>）のカードに yk を渡す（sortGrid に引数を1つ足す。渡さないときは今と同じ HTML で、ほかのページの sortGrid の出力は変えない）
   2. 動きは src/my.js の今の「予約した」のまま。並べかえ（data-sort。build.mjs の sortBar と SORT_END の script）でカードが動いても data-y はカードについたまま動くことを確かめる
