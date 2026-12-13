@@ -506,6 +506,8 @@ const ykCard = (e, eager = false) => e.card(eager, { yk: { id: e.id, d: e.d }, o
 // 予約帳と同じ id（楽天市場は m:<商品の番号>・楽天ブックスは b:<本の番号>）から { id, d } を引く（#164。id と d の決め方は ykEntries のまま）
 const ykById = new Map(ykEntries.map((e) => [e.id, { id: e.id, d: e.d }]));
 const ykOf = (it) => (ykById.has(`m:${it.code}`) ? { yk: ykById.get(`m:${it.code}`) } : {});
+// 楽天ブックスの本：予約帳にある本（b:<本の番号>）にだけ { yk }（#176 トップと作品のトップの予約受付中の棚。bookGrid と同じ渡し方）
+const ykOfBook = (b) => (ykById.has(`b:${b.code}`) ? { yk: ykById.get(`b:${b.code}`) } : {});
 const ykShelfShown = new Set(); // 棚が出た推しキャラのページ（ビルドの出力用）
 // その推しキャラのページ（/作品/推し/）に予約受付中の棚が出るか（ykShelf と同じ条件。ページを作る前でも数えられる）
 const ykFor = (path) => ykEntries.filter((e) => e.op.includes(path));
@@ -1146,10 +1148,10 @@ function topYoyaku(n) {
   const urgent = market.filter((i) => resvKey(i) !== '9999' && Date.parse(resvKey(i)) - nowMs <= 14 * DAY);
   const month = `${today.slice(0, 7)}-01`;
   const rest = [
-    ...market.filter((i) => !urgent.includes(i) && i.resv.release >= month).map((i) => ({ d: i.resv.release, html: () => cell(i) })),
-    ...booksYoyaku('').map((b) => ({ d: b.date.ymd, book: b.code, html: () => bookCell(b) })),
+    ...market.filter((i) => !urgent.includes(i) && i.resv.release >= month).map((i) => ({ d: i.resv.release, html: () => cell(i, false, ykOf(i)) })),
+    ...booksYoyaku('').map((b) => ({ d: b.date.ymd, book: b.code, html: () => bookCell(b, undefined, ykOfBook(b)) })),
   ].sort((a, b) => a.d.localeCompare(b.d));
-  const picked = [...urgent.map((i) => ({ html: () => cell(i) })), ...rest].slice(0, n);
+  const picked = [...urgent.map((i) => ({ html: () => cell(i, false, ykOf(i)) })), ...rest].slice(0, n);
   for (const x of picked) if (x.book) topShown.add(x.book);
   if (!picked.length) return '';
   const cards = picked.map((x) => x.html());
@@ -1468,7 +1470,7 @@ for (const c of chars) {
   const Y = yoyakuFor(c.slug);
   // 予約受付中（楽天市場 → 楽天ブックス）
   const yoyakuHtml = Y.total
-    ? `<section><h2>予約受付中</h2><ul class="grid">${[...Y.market.map((i) => cell(i)), ...Y.books.map((b) => bookCell(b))].slice(0, settings.topItems).join('')}</ul>${
+    ? `<section><h2>予約受付中</h2><ul class="grid">${[...Y.market.map((i) => cell(i, false, ykOf(i))), ...Y.books.map((b) => bookCell(b, undefined, ykOfBook(b)))].slice(0, settings.topItems).join('')}</ul>${
         Y.total >= MIN_PAGE ? `<p class="more"><a href="${base}yoyaku/">予約受付中をすべて見る</a></p>` : ''
       }</section>`
     : '';

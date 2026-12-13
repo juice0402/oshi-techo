@@ -1445,6 +1445,17 @@ if (process.env.DATA_BOOKS) {
     ok(calY.every((y) => ymAll.includes(`data-y="${y}"`)), '発売日カレンダー：「予約した」の id は /yoyaku/ の同じ商品のカードと同じ');
   }
   if (existsSync('dist/chiikawa/yoyaku/index.html')) ykCheck(readFileSync('dist/chiikawa/yoyaku/index.html', 'utf8'), '作品の予約受付中', '[mb]:');
+  // 「予約した」（#176）：トップと作品のトップの「予約受付中」の棚も、予約帳にあるカードにだけ同じ data-y と「予約した」。ほかの棚（もうすぐ発売・新着・コラボ）には付けない
+  const ykShelfOf = (html, h2) => { const m = html.match(new RegExp(`<section(?: data-s="[a-z]+")?><h2>${h2}</h2>`)); const at = m ? m.index : -1; return at < 0 ? '' : html.slice(at, html.indexOf('</section>', at)); };
+  const ymAll176 = existsSync('dist/yoyaku/index.html') ? readFileSync('dist/yoyaku/index.html', 'utf8') : '';
+  for (const [file, h2, where] of [['dist/index.html', '予約受付中のグッズ', 'トップの予約受付中'], ['dist/chiikawa/index.html', '予約受付中', '作品のトップの予約受付中']]) {
+    const html = readFileSync(file, 'utf8');
+    const shelf = ykShelfOf(html, h2);
+    ok(shelf !== '', `${where}：見本データで棚がある`);
+    const ys = ykCheck(shelf, where, '[mb]:');
+    ok((html.match(/class="ykb"/g) ?? []).length === ys.length, `${where}：「予約した」はこの棚のカードだけ（ほかの棚には付けない）`);
+    ok(!ymAll176 || ys.every((y) => ymAll176.includes(`data-y="${y}"`) || y.startsWith('m:')), `${where}：本の「予約した」の id は /yoyaku/ の同じ本のカードと同じ`);
+  }
   const myJsHb = readFileSync('src/my.js', 'utf8');
   ok(myJsHb.includes("document.querySelector('.hbf')") && !/setItem\([^)]*hb/.test(myJsHb), '発売日カレンダー：「わたしの推しだけ」は src/my.js が動かし、押したかどうかは保存しない');
   // 「予約したものだけ」（#168）：はじめは隠した li。残らないときの1行は /yoyaku/ と同じ文で、隠しておく。ot-yoyaku は読むだけで、押したかどうかは保存しない
