@@ -2367,7 +2367,8 @@ if (collabWorks.length) {
     count: shown.length,
     body:
       collabWorks
-        .map((c, i) => `<section><h2 id="${esc(c.slug)}">${esc(c.name)}</h2>${grid(collabFor(c.slug).slice(0, COLLAB_SHELF), i === 0)}<p class="more"><a href="/${esc(c.slug)}/">${esc(c.name)}のグッズをもっと見る</a></p></section>`)
+        // id と data-mywork：わたしの推しの作品を src/my.js がブラウザの中で上へ動かす（季節のまとめと同じ。HTML の順はそのまま）
+        .map((c, i) => `<section id="${esc(c.slug)}" data-mywork><h2>${esc(c.name)}</h2>${grid(collabFor(c.slug).slice(0, COLLAB_SHELF), i === 0)}<p class="more"><a href="/${esc(c.slug)}/">${esc(c.name)}のグッズをもっと見る</a></p></section>`)
         .join('') +
       '<p class="asof">商品名に「コラボ」や「×」で2つの名前が書いてあるものを集めています</p>' +
       priceAt(),
