@@ -309,7 +309,8 @@ const SORT_END =
   `function go(k){us.forEach(function(u){var ls=[].slice.call(u.children);ls.sort(function(a,b){var d=0;if(k==='low')d=a.getAttribute('data-p')-b.getAttribute('data-p');else if(k==='review')d=b.getAttribute('data-r')-a.getAttribute('data-r');return d||a.getAttribute('data-i')-b.getAttribute('data-i')});ls.forEach(function(l){u.appendChild(l)})});document.dispatchEvent(new Event('ot-sort'))}` +
   `as.forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();as.forEach(function(o){o.setAttribute('aria-current',String(o===a))});go(a.getAttribute('data-s'))})});r.hidden=false;})();</script>`;
 // 並べかえられる一覧（並べかえのボタン＋一覧＋動き）
-const sortGrid = (list) => sortBar(list) + `<ul class="grid" data-sort>${list.map((it, i) => cell(it, i < 4, { sort: true })).join('')}</ul>` + SORT_END;
+// yk：予約帳にある商品（ykById）のカードにだけ「予約した」（#171 作品の福袋のページ）。渡さないときは今と同じ HTML
+const sortGrid = (list, yk = false) => sortBar(list) + `<ul class="grid" data-sort>${list.map((it, i) => cell(it, i < 4, { sort: true, ...(yk ? ykOf(it) : {}) })).join('')}</ul>` + SORT_END;
 
 function grid(list, eagerFirst = false, cat = false) {
   return `<ul class="grid">${list.map((it, i) => cell(it, eagerFirst && i < 4, { cat })).join('')}</ul>`;
@@ -1878,7 +1879,7 @@ function seasonWorkPage(s, w, others) {
       body:
         (s.gift
           ? filterBar(w.items.slice(0, settings.listItems), ['s', 'g']) + sortBar(w.items.slice(0, settings.listItems)) + filterGrid(w.items, { show: settings.listItems, eager: true, sort: true }) + FILTER_END + SORT_END
-          : sortGrid(w.items.slice(0, settings.listItems))) +
+          : sortGrid(w.items.slice(0, settings.listItems), s.slug === 'fukubukuro')) +
         (seo?.kaikataLink && kaikataHas(w.c.slug, s.slug) ? `<p class="more"><a href="/${w.c.slug}/kaikata/#yotei">${esc(seoFill(seo.kaikataLink, v))}</a></p>` : '') +
         fukuMemoSection(w.c, w.items, s) +
         priceAt() +
