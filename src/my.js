@@ -224,27 +224,50 @@
     });
   }
 
-  // 発売日カレンダー（/<作品>/hatsubai/）の「わたしの推しだけ」：わたしの推しに当たるカード（data-o）が1つ以上ある端末だけに出す。
-  // 押すと当たらないカードと、カードが全部かくれた節をかくす。もう一度押すと元にもどる。並びの順・発売のメモ・つぎに見るはそのまま。押したかどうかは保存しない
+  // 発売日カレンダー（/<作品>/hatsubai/）のしぼりこみ。「わたしの推しだけ」はわたしの推しに当たるカード（data-o）が1つ以上ある端末だけ、
+  // 「予約したものだけ」は ot-yoyaku にある商品がこのページのカード（data-y）にある端末だけに出す（ot-yoyaku は読むだけ）。
+  // 押すと当たらないカードと、カードが全部かくれた節（最近発売したものも）をかくす。両方押したときは両方に当たるものだけ。
+  // もう一度押すと元にもどる。並びの順・発売のメモ・つぎに見るはそのまま。押したかどうかは保存しない
   var hbf = document.querySelector('.hbf');
-  if (hbf && my.length) {
+  if (hbf) {
     var mine3 = my.map(function (x) { return x.p; });
     var hbHit = function (li) { return (li.getAttribute('data-o') || '').split(' ').some(function (p) { return mine3.indexOf(p) >= 0; }); };
+    var hbYk = function (li) { return yHas(li.getAttribute('data-y')); };
     var hbSecs = [].slice.call(document.querySelectorAll('main section')).filter(function (s) { return s.querySelector('ul.grid > li'); });
-    if (hbSecs.some(function (s) { return [].some.call(s.querySelectorAll('ul.grid > li'), hbHit); })) {
-      var hb = hbf.querySelector('button');
+    var hbAll = [];
+    hbSecs.forEach(function (s) { hbAll = hbAll.concat([].slice.call(s.querySelectorAll('ul.grid > li'))); });
+    var hbMy = my.length > 0 && hbAll.some(hbHit);
+    var hbRs = hbAll.some(hbYk);
+    if (hbMy || hbRs) {
+      var hbs = hbf.querySelectorAll('button');
+      var hb = hbs[0];
+      var hr = hbs[1];
+      hb.parentNode.hidden = !hbMy;
+      if (hr) hr.parentNode.hidden = !hbRs;
       hbf.hidden = false;
-      hb.addEventListener('click', function () {
-        var on = hb.getAttribute('aria-pressed') !== 'true';
-        hb.setAttribute('aria-pressed', String(on));
+      var hbOn = function (b) { return !!b && b.getAttribute('aria-pressed') === 'true'; };
+      var hbApply = function () {
+        var om = hbOn(hb);
+        var orz = hbOn(hr);
+        var any = 0;
         hbSecs.forEach(function (s) {
           var c = 0;
           [].forEach.call(s.querySelectorAll('ul.grid > li'), function (li) {
-            var ok = !on || hbHit(li);
+            var ok = (!om || hbHit(li)) && (!orz || hbYk(li));
             li.hidden = !ok;
             if (ok) c++;
           });
           s.hidden = !c;
+          any += c;
+        });
+        var e = document.querySelector('.hb-none');
+        if (e) e.hidden = !!any;
+      };
+      [hb, hr].forEach(function (b) {
+        if (!b) return;
+        b.addEventListener('click', function () {
+          b.setAttribute('aria-pressed', String(!hbOn(b)));
+          hbApply();
         });
       });
     }
