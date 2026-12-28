@@ -1455,8 +1455,22 @@ if (process.env.DATA_BOOKS) {
     const shelf = ykShelfOf(html, h2);
     ok(shelf !== '', `${where}：見本データで棚がある`);
     const ys = ykCheck(shelf, where, '[mb]:');
-    ok((html.match(/class="ykb"/g) ?? []).length === ys.length, `${where}：「予約した」はこの棚のカードだけ（ほかの棚には付けない）`);
+    // コラボの棚（#180）は別に「予約した」を付けるので、数えるときは外す
+    const rest = html.replace(/<section data-s="collab">[\s\S]*?<\/section>/, '');
+    ok((rest.match(/class="ykb"/g) ?? []).length === ys.length, `${where}：「予約した」はこの棚のカードだけ（コラボの棚のほかには付けない）`);
     ok(!ymAll176 || ys.every((y) => ymAll176.includes(`data-y="${y}"`) || y.startsWith('m:')), `${where}：本の「予約した」の id は /yoyaku/ の同じ本のカードと同じ`);
+  }
+  // 「予約した」（#180）：/collab/ と作品のトップのコラボの棚も、予約帳にある商品（ykById）のカードにだけ同じ data-y と「予約した」。ないカードには付けない
+  {
+    const ckTop = readFileSync('dist/chiikawa/index.html', 'utf8');
+    const cShelf = ckTop.match(/<section data-s="collab">[\s\S]*?<\/section>/)?.[0] ?? '';
+    const cMain = (() => { const h = readFileSync('dist/collab/index.html', 'utf8'); return h.slice(h.indexOf('<main'), h.indexOf('</main>')); })();
+    for (const [html, where] of [[cShelf, '作品のトップのコラボの棚'], [cMain, '/collab/']]) {
+      ok(html !== '', `${where}：見本データで棚がある`);
+      const ys = ykCheck(html, where, 'm:');
+      ok(ys.includes('m:collab:5') && ykCardsOf(html).some((c) => !c.includes('data-y=')), `${where}：見本の予約のコラボ（collab:5）にだけ「予約した」、予約でないコラボのカードには付けない`);
+      ok(!ymAll176 || ys.every((y) => ymAll176.includes(`data-y="${y}"`)), `${where}：「予約した」の id は /yoyaku/ の同じ商品のカードと同じ`);
+    }
   }
   const myJsHb = readFileSync('src/my.js', 'utf8');
   ok(myJsHb.includes("document.querySelector('.hbf')") && !/setItem\([^)]*hb/.test(myJsHb), '発売日カレンダー：「わたしの推しだけ」は src/my.js が動かし、押したかどうかは保存しない');
