@@ -1453,11 +1453,11 @@ function chooseNav(c) {
 
 // つぎに見るの「同じ作品のコラボ」（棚と同じく4件から）
 const collabRow = (c) => ({ why: '同じ作品のコラボ', links: collabFor(c.slug).length >= COLLAB_MIN ? [{ href: `/collab/#${c.slug}`, text: `${c.name}のコラボグッズ` }] : [] });
-// 作品のトップの「<作品名>のコラボグッズ」の棚（4件より少ない作品には出さない）
+// 作品のトップの「<作品名>のコラボグッズ」の棚（4件より少ない作品には出さない）。予約帳にある商品（ykById）のカードにだけ「予約した」（#180）
 function collabShelf(c) {
   const list = collabFor(c.slug);
   if (list.length < COLLAB_MIN) return '';
-  return `<section><h2>${esc(c.name)}のコラボグッズ</h2>${grid(list.slice(0, COLLAB_SHELF))}<p class="more"><a href="/collab/#${esc(c.slug)}">ほかの作品のコラボグッズ</a></p></section>`;
+  return `<section><h2>${esc(c.name)}のコラボグッズ</h2><ul class="grid">${list.slice(0, COLLAB_SHELF).map((it) => cell(it, false, ykOf(it))).join('')}</ul><p class="more"><a href="/collab/#${esc(c.slug)}">ほかの作品のコラボグッズ</a></p></section>`;
 }
 
 // ---- キャラごと ----
@@ -2370,7 +2370,8 @@ if (collabWorks.length) {
     body:
       collabWorks
         // id と data-mywork：わたしの推しの作品を src/my.js がブラウザの中で上へ動かす（季節のまとめと同じ。HTML の順はそのまま）
-        .map((c, i) => `<section id="${esc(c.slug)}" data-mywork><h2>${esc(c.name)}</h2>${grid(collabFor(c.slug).slice(0, COLLAB_SHELF), i === 0)}<p class="more"><a href="/${esc(c.slug)}/">${esc(c.name)}のグッズをもっと見る</a></p></section>`)
+        // カードは予約帳にある商品（ykById）にだけ「予約した」（#180）。ないカードは grid() と同じ HTML
+        .map((c, i) => `<section id="${esc(c.slug)}" data-mywork><h2>${esc(c.name)}</h2><ul class="grid">${collabFor(c.slug).slice(0, COLLAB_SHELF).map((it, j) => cell(it, i === 0 && j < 4, ykOf(it))).join('')}</ul><p class="more"><a href="/${esc(c.slug)}/">${esc(c.name)}のグッズをもっと見る</a></p></section>`)
         .join('') +
       '<p class="asof">商品名に「コラボ」や「×」で2つの名前が書いてあるものを集めています</p>' +
       priceAt(),
