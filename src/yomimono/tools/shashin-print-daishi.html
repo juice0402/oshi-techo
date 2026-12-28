@@ -1,0 +1,51 @@
+<div class="fit" id="spd">
+<p class="fit-mm"><label>プリントの判<select name="k" style="margin:0 4px;padding:6px;font:inherit;color:inherit;border:1.5px solid var(--lav);border-radius:8px;background:#fff"><option value="L">L判（127×89mm）</option><option value="2L">2L判（178×127mm）</option><option value="M">ましかく（89×89mm）</option></select></label></p>
+<p class="fit-mm"><label>スマホの写真の縦横の比<select name="a" style="margin:0 4px;padding:6px;font:inherit;color:inherit;border:1.5px solid var(--lav);border-radius:8px;background:#fff"><option value="1.3333333">4:3</option><option value="1.7777778">16:9</option><option value="1">1:1</option><option value="1.5">3:2</option></select></label></p>
+<p class="fit-mm"><label>台紙の貼れる所の縦<input type="number" name="h" inputmode="numeric" min="50" max="600" step="1" value="300">mm</label></p>
+<p class="fit-mm"><label>台紙の貼れる所の横<input type="number" name="w" inputmode="numeric" min="50" max="600" step="1" value="240">mm</label></p>
+<p class="fit-mm"><label>写真と写真のあいだ<input type="number" name="g" inputmode="numeric" min="0" max="50" step="1" value="10">mm</label></p>
+<p class="fit-mm"><label>プリントする枚数<input type="number" name="n" inputmode="numeric" min="1" max="500" step="1" value="24">枚</label></p>
+<div class="fit-out" aria-live="polite">
+<p class="fit-ans"></p>
+<div class="fit-figs"><figure><svg class="fit-a" viewBox="0 0 100 100" role="img" aria-label="台紙の貼れる所の四角に、入る数だけプリントを並べた図"></svg><figcaption>1ページの並べ方</figcaption></figure></div>
+</div>
+</div>
+<script>(function(){
+var f=document.getElementById('spd');if(!f)return;
+var NS='http://www.w3.org/2000/svg';
+// 判の寸法（mm）と、セブン‐イレブンのマルチコピーの1枚の料金（2026年12月に確認）。ましかくはL判の紙に白いフチつきで出て、自分で切る
+var P={L:{a:127,b:89,yen:40,nm:'L判'},'2L':{a:178,b:127,yen:100,nm:'2L判'},M:{a:89,b:89,yen:40,nm:'ましかく'}};
+// 富士フイルムの家で受け取るプリント（L・ハーフ・ましかく。送料こみ。2026年12月に確認）：15枚まで500円・32枚まで1,000円・70枚まで2,000円
+var HOME=[[15,500],[32,1000],[70,2000]];
+// 空・範囲の外・整数でない数字のときは計算せず、直してほしいことを出す
+var bad='';
+function num(n,lo,hi,t,u){var x=parseFloat(f.querySelector('input[name="'+n+'"]').value);if(x>=lo&&x<=hi&&Math.floor(x)===x)return x;if(!bad)bad=t+'は'+lo+'〜'+hi+u+'の整数で入れてください。';return 0;}
+function el(svg,t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e;}
+function clear(svg){while(svg.firstChild)svg.removeChild(svg.firstChild);}
+function fit(len,size,g){return Math.max(0,Math.floor((len+g)/(size+g)));}
+function yen(x){return String(x).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function run(){bad='';
+var h=num('h',50,600,'台紙の縦','mm'),w=num('w',50,600,'台紙の横','mm'),g=num('g',0,50,'写真のあいだ','mm'),n=num('n',1,500,'枚数','枚');
+var p=P[f.querySelector('select[name="k"]').value],r=parseFloat(f.querySelector('select[name="a"]').value);
+var A=f.querySelector('.fit-a');
+if(bad){f.querySelector('.fit-ans').textContent=bad;clear(A);return;}
+// 横向き（長い辺を横）と縦向きで、縦と横に何枚ずつ並ぶかをくらべ、多いほうにする
+var yc=fit(w,p.a,g),yr=fit(h,p.b,g),tc=fit(w,p.b,g),tr=fit(h,p.a,g);
+var tate=tc*tr>=yc*yr,c=tate?tc:yc,rw=tate?tr:yr,per=c*rw,pw=tate?p.b:p.a,ph=tate?p.a:p.b;
+var s=[];
+if(!per){s.push(p.nm+'は、この台紙に1枚も入りません。');}
+else{s.push(p.nm+'は1ページに'+(p.a===p.b?'':(tate?'縦向きで':'横向きで'))+per+'枚（横'+c+'枚×縦'+rw+'段）入るめやすです。');
+s.push(n+'枚なら'+Math.ceil(n/per)+'ページ使います。');}
+// 紙の比と写真の比がちがうと、紙いっぱいに印刷したときに写真のはしが切れる。切れる長さの割合 ＝ 1 − 小さい比÷大きい比
+var pr=p.a/p.b,cut=Math.round((1-Math.min(pr,r)/Math.max(pr,r))*1000)/10;
+s.push(cut<0.5?'写真の比と紙の比がほぼ同じなので、紙いっぱいに印刷してもほとんど切れません。':'紙いっぱいに印刷すると、写真の'+(r>pr?'長い辺':'短い辺')+'の約'+cut+'%が切れます。');
+s.push('セブン‐イレブンのプリントなら'+yen(n*p.yen)+'円のめやすです。');
+if(p.a!==178){var t=null;for(var i=0;i<HOME.length;i++)if(n<=HOME[i][0]){t=HOME[i];break;}
+s.push(t?'家で受け取るプリントなら'+t[0]+'枚までの'+yen(t[1])+'円です。':'家で受け取るプリントは70枚までの料金しか確かめていません。');}
+f.querySelector('.fit-ans').textContent=s.join('');
+// 絵：台紙の貼れる所が枠の9割に入るようにして、プリントを左上から並べる
+clear(A);var sc=90/Math.max(w,h),X=(100-w*sc)/2,Y=(100-h*sc)/2;
+el(A,'rect',{x:X,y:Y,width:w*sc,height:h*sc,'class':'fit-w'});
+for(var i=0;i<rw;i++)for(var j=0;j<c;j++)el(A,'rect',{x:X+j*(pw+g)*sc,y:Y+i*(ph+g)*sc,width:pw*sc,height:ph*sc,'class':'fit-p'});}
+f.addEventListener('change',run);f.addEventListener('input',run);run();
+})();</script>

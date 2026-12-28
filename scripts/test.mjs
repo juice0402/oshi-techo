@@ -1226,8 +1226,10 @@ if (process.env.DATA_LATEST) {
     ok(!readFileSync('dist/sanrio/index.html', 'utf8').includes('data-s="collab"') && !readFileSync('dist/chiikawa/hachiware/index.html', 'utf8').includes('data-s="collab"'), 'コラボ：4件より少ない作品と推しキャラのページには棚を出さない');
     const cp = readFileSync('dist/collab/index.html', 'utf8');
     const cm = cp.slice(cp.indexOf('<main'), cp.indexOf('</main>'));
-    const heads = [...cm.matchAll(/<h2 id="([^"]+)">([^<]+)<\/h2>/g)].map((m) => `${m[1]}:${m[2]}`);
-    ok(cm.includes('<h1 class="tape">キャラクターのコラボグッズの新着</h1>') && heads.join('・') === 'chiikawa:ちいかわ・sanrio:サンリオ', `コラボ：/collab/ は作品ごとの見出し（id は作品の slug）（${heads.join('・')}）`);
+    const heads = [...cm.matchAll(/<section id="([a-z0-9-]+)" data-mywork><h2>([^<]+)<\/h2>/g)].map((m) => `${m[1]}:${m[2]}`);
+    ok(cm.includes('<h1 class="tape">キャラクターのコラボグッズの新着</h1>') && heads.join('・') === 'chiikawa:ちいかわ・sanrio:サンリオ' && !/<h2 id=/.test(cm), `コラボ：/collab/ は作品ごとの見出し（id は作品の slug）（${heads.join('・')}）`);
+    const clinks = [...cm.matchAll(/<a href="\/([a-z0-9-]+)\/">[^<]*のグッズをもっと見る<\/a>/g)].map((m) => m[1]);
+    ok(heads.length >= 2 && heads.map((h) => h.split(':')[0]).join() === clinks.join() && cp.includes("querySelectorAll('section[data-mywork]')"), `コラボ：/collab/ の作品ごとの section に作品の id と data-mywork（わたしの推しの作品を上へ動かす印。HTML の順はそのまま・${heads.length}作品）`);
     ok(topHtml.indexOf('<h2>予約受付中のグッズ</h2>') < topHtml.indexOf('<a href="/collab/">') && topHtml.includes('<a href="/collab/">'), 'コラボ：トップの予約受付中の棚のあとに /collab/ への1行');
     const links = [...(shelf + cm).matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]).filter((u) => !u.startsWith('/') && !u.startsWith('https://hb.afl.rakuten.co.jp/'));
     ok(links.length === 0, 'コラボ：棚と /collab/ に楽天以外へのリンクがない');
