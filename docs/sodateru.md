@@ -511,7 +511,7 @@
 - マージ：する
 - 足した：育てる山の補充（自動・2026-12-10）
 
-### [ ] 誕生日カレンダー（/tanjoubi/）に「わたしの推しの誕生日だけを、スマホのカレンダーに入れる」
+### [x] 誕生日カレンダー（/tanjoubi/）に「わたしの推しの誕生日だけを、スマホのカレンダーに入れる」（#182）
 - やること：
   1. scripts/lib/ics.mjs の buildIcs の中の、1つの予定（BEGIN:VEVENT〜END:VEVENT の折り返した行）を作る所と、頭の行（BEGIN:VCALENDAR〜X-WR-TIMEZONE）を作る所を、それぞれ export の関数に分ける（例 `icsVevent(e, stamp)`・`icsHead(name)`）。buildIcs はそれを使うだけにし、/calendar/oshi.ics の中身は1バイトも変えない
   2. scripts/build.mjs の /tanjoubi/ の「誕生日が近い順」の節（2400行あたり）の「推しキャラの誕生日と予定を、スマホのカレンダーに入れる」の行のすぐ下に、ペンで書いたリストの形のボタン「わたしの推しの誕生日だけを、スマホのカレンダーに入れる」を hidden で1つ置き、その横に `<script type="application/json" id="bdics">` で、頭の行（名前は「わたしの推しの誕生日（<サイト名>）」）と、推しキャラのページがある推しキャラの誕生日の予定ごとに { p: 推しキャラのページの場所, v: icsVevent の行 }（予定は icsEvents の誕生日と同じ uid・mmdd・summary・url、stamp は oshi.ics と同じ）を入れる

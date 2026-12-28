@@ -59,6 +59,35 @@
     if (a && my.some(function (x) { return x.p === a.getAttribute('href'); })) li.setAttribute('data-my', '');
   });
 
+  // 誕生日カレンダー（/tanjoubi/）の「わたしの推しの誕生日だけを、スマホのカレンダーに入れる」：わたしの推しの誕生日がある端末だけにボタンを出す。
+  // 押すと、ページの中の #bdics（頭の行と予定の行。build.mjs が入れる）から端末の中で .ics を作る。わたしの推しは読むだけ・どこにも送らない
+  var bdi = document.querySelector('.bdi');
+  if (bdi && my.length) (function () {
+    var bd = JSON.parse(document.getElementById('bdics').textContent);
+    var evs = bd.e.filter(function (x) { return my.some(function (m) { return m.p === x.p; }); });
+    if (!evs.length) return;
+    bdi.hidden = false;
+    bdi.querySelector('button').addEventListener('click', function () {
+      var type = 'text/calendar', name = 'oshi-tanjoubi.ics';
+      var ics = bd.h + '\r\n' + evs.map(function (x) { return x.v + '\r\n'; }).join('') + 'END:VCALENDAR\r\n';
+      var blob = new Blob([ics], { type: type });
+      var down = function () {
+        var l = document.createElement('a'), h = URL.createObjectURL(blob);
+        l.href = h;
+        l.download = name;
+        document.body.appendChild(l);
+        l.click();
+        l.remove();
+        setTimeout(function () { URL.revokeObjectURL(h); }, 4e4);
+      };
+      var f = null;
+      try { f = new File([blob], name, { type: type }); } catch (e) {}
+      if (f && navigator.canShare && navigator.share && navigator.canShare({ files: [f] })) {
+        navigator.share({ files: [f] }).catch(function (e) { if (!e || e.name !== 'AbortError') down(); });
+      } else down();
+    });
+  })();
+
   // 推し×種類のしおり（推しキャラのページ）
   var nav = document.querySelector('nav.shiori');
   var pool = document.querySelector('ul[data-pool]');
