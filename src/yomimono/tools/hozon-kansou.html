@@ -1,11 +1,11 @@
 <div class="fit" id="hzk">
-<p class="fit-mm"><label>ケースの内側の横<input type="number" name="w" inputmode="decimal" min="1" max="200" step="0.1" value="30">cm</label></p>
-<p class="fit-mm"><label>ケースの内側の高さ<input type="number" name="h" inputmode="decimal" min="1" max="200" step="0.1" value="25">cm</label></p>
-<p class="fit-mm"><label>ケースの内側の奥行<input type="number" name="d" inputmode="decimal" min="1" max="200" step="0.1" value="20">cm</label></p>
+<p class="fit-mm"><label>ケースの内側の横<input type="number" name="w" inputmode="decimal" min="1" max="100" step="0.1" value="30">cm</label></p>
+<p class="fit-mm"><label>ケースの内側の高さ<input type="number" name="h" inputmode="decimal" min="1" max="100" step="0.1" value="25">cm</label></p>
+<p class="fit-mm"><label>ケースの内側の奥行<input type="number" name="d" inputmode="decimal" min="1" max="100" step="0.1" value="20">cm</label></p>
 <p class="fit-mm"><label>ふたや扉<select name="s" style="margin:0 4px;padding:6px;font:inherit;color:inherit;border:1.5px solid var(--lav);border-radius:8px;background:#fff"><option value="1">ぴったり閉まる（密閉できる）</option><option value="0">すき間がある</option></select></label></p>
 <div class="fit-out" aria-live="polite">
 <p class="fit-ans"></p>
-<div class="fit-figs fit-1"><figure><svg class="fit-a" viewBox="0 0 100 40" role="img" aria-label="ケースの容積を1Lずつの四角で並べ、乾燥剤を入れる数を色で示したところ"></svg><figcaption>四角1つが1L。色のついた四角の数が乾燥剤の数のめやす</figcaption></figure></div>
+<div class="fit-figs fit-1"><figure><svg class="fit-a" viewBox="0 0 100 40" role="img" aria-label="ケースの容積を1Lずつの四角で並べ、乾燥剤を入れる数を色で示したところ"></svg><figcaption>四角1つが1L（100Lまで描く）。色のついた四角が乾燥剤のめやす</figcaption></figure></div>
 </div>
 </div>
 <script>(function(){
@@ -18,7 +18,7 @@ function el(svg,t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAt
 function clear(svg){while(svg.firstChild)svg.removeChild(svg.firstChild);}
 function r1(x){return (Math.round(x*10)/10).toFixed(1);}
 function run(){bad='';
-var w=num('w',1,200,'横'),h=num('h',1,200,'高さ'),d=num('d',1,200,'奥行'),sealed=f.querySelector('select[name="s"]').value==='1',svg=f.querySelector('.fit-a');
+var w=num('w',1,100,'横'),h=num('h',1,100,'高さ'),d=num('d',1,100,'奥行'),sealed=f.querySelector('select[name="s"]').value==='1',svg=f.querySelector('.fit-a');
 if(bad){f.querySelector('.fit-ans').textContent=bad;clear(svg);return;}
 // 容積（L）＝ 横 × 高さ × 奥行（cm）÷ 1000
 var L=w*h*d/1000,s=[];
