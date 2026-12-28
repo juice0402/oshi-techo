@@ -1,0 +1,40 @@
+<div class="fit" id="hzk">
+<p class="fit-mm"><label>ケースの内側の横<input type="number" name="w" inputmode="decimal" min="1" max="200" step="0.1" value="30">cm</label></p>
+<p class="fit-mm"><label>ケースの内側の高さ<input type="number" name="h" inputmode="decimal" min="1" max="200" step="0.1" value="25">cm</label></p>
+<p class="fit-mm"><label>ケースの内側の奥行<input type="number" name="d" inputmode="decimal" min="1" max="200" step="0.1" value="20">cm</label></p>
+<p class="fit-mm"><label>ふたや扉<select name="s" style="margin:0 4px;padding:6px;font:inherit;color:inherit;border:1.5px solid var(--lav);border-radius:8px;background:#fff"><option value="1">ぴったり閉まる（密閉できる）</option><option value="0">すき間がある</option></select></label></p>
+<div class="fit-out" aria-live="polite">
+<p class="fit-ans"></p>
+<div class="fit-figs fit-1"><figure><svg class="fit-a" viewBox="0 0 100 40" role="img" aria-label="ケースの容積を1Lずつの四角で並べ、乾燥剤を入れる数を色で示したところ"></svg><figcaption>四角1つが1L。色のついた四角の数が乾燥剤の数のめやす</figcaption></figure></div>
+</div>
+</div>
+<script>(function(){
+var f=document.getElementById('hzk');if(!f)return;
+var NS='http://www.w3.org/2000/svg';
+// 入れた数字が範囲の外・空・0.1cm きざみでないときは、勝手に別の数字で計算せず、直してほしいことを出す
+var bad='';
+function num(n,lo,hi,t){var x=parseFloat(f.querySelector('input[name="'+n+'"]').value);if(x>=lo&&x<=hi&&Math.abs(x*10-Math.round(x*10))<1e-9)return x;if(!bad)bad=t+'は'+lo+'〜'+hi+'cmの数字を0.1cmきざみで入れてください。';return 0;}
+function el(svg,t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e;}
+function clear(svg){while(svg.firstChild)svg.removeChild(svg.firstChild);}
+function r1(x){return (Math.round(x*10)/10).toFixed(1);}
+function run(){bad='';
+var w=num('w',1,200,'横'),h=num('h',1,200,'高さ'),d=num('d',1,200,'奥行'),sealed=f.querySelector('select[name="s"]').value==='1',svg=f.querySelector('.fit-a');
+if(bad){f.querySelector('.fit-ans').textContent=bad;clear(svg);return;}
+// 容積（L）＝ 横 × 高さ × 奥行（cm）÷ 1000
+var L=w*h*d/1000,s=[];
+// 乾燥剤の数：メーカーの案内は「1L以下の密閉容器に1個」。1Lをこえるケースは、1Lごとに1個として数えた（この道具の数え方）
+var n=Math.max(1,Math.ceil(L-1e-9));
+s.push('ケースの中は約'+r1(L)+'Lです。');
+if(sealed){
+s.push('1L以下に1個のめやすを1Lごとに数えると、乾燥剤は'+n+'個です。');
+s.push('交換は1〜2か月ごと、長くても6か月以内がメーカーの案内です。');
+}else{
+s.push('すき間のあるケースでは、乾燥剤は十分にききません（メーカーの注意）。密閉できる容器に入れるか、部屋の湿度を見ます。');
+}
+f.querySelector('.fit-ans').textContent=s.join('');
+// 絵：1Lを1つの四角にして並べる（100個をこえるときは100個まで描いて、のこりは描かない）
+clear(svg);var cells=Math.min(Math.ceil(L-1e-9)||1,100),cols=Math.min(cells,20),rows=Math.ceil(cells/cols),u=5;
+svg.setAttribute('viewBox','0 0 '+(cols*u)+' '+(rows*u));
+for(var i=0;i<cells;i++){el(svg,'rect',{x:(i%cols)*u+0.5,y:Math.floor(i/cols)*u+0.5,width:u-1,height:u-1,'class':sealed&&i<n?'fit-l':'fit-w',style:'stroke-width:0.4'});}}
+f.addEventListener('change',run);f.addEventListener('input',run);run();
+})();</script>
