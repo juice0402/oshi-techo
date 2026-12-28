@@ -1137,7 +1137,22 @@ if (process.env.DATA_LATEST) {
     const fxNames = [...readJson('test/fixture-latest.json'), ...readJson('test/fixture-books.json').items].map((x) => String(x.name).slice(0, 12));
     const urls = [...text.matchAll(/^URL:(.+)$/gm)].map((m) => m[1].trim());
     ok(ev === birth.length + season.length + kk.length && ![...birth, ...season].some((v) => /円|発売|締切|予約/.test(v)) && !/rakuten|楽天/i.test(unfolded) && !fxNames.some((n) => n && unfolded.includes(n)) && urls.length === ev && urls.every((u) => u.startsWith(settings.siteUrl)), 'スマホのカレンダー：楽天のデータ（商品名・値段・発売日・リンク）を入れない');
-    const { buildIcs } = await import('./lib/ics.mjs');
+    const { buildIcs, icsHead, icsVevent } = await import('./lib/ics.mjs');
+    // 誕生日カレンダーの「わたしの推しの誕生日だけを、スマホのカレンダーに入れる」（#182）
+    const bdHtml = bd.match(/<p class="bdi" hidden><button type="button">わたしの推しの誕生日だけを、スマホのカレンダーに入れる<\/button><\/p><script type="application\/json" id="bdics">(.*?)<\/script>/);
+    ok(bdHtml && bd.split('class="bdi"').length === 2, '誕生日カレンダー：「わたしの推しの誕生日だけ」のボタンは hidden で1つ');
+    const bdj = JSON.parse(bdHtml[1]);
+    const rawBirth = text.split('BEGIN:VEVENT').slice(1).map((v) => `BEGIN:VEVENT${v.split('END:VEVENT')[0]}END:VEVENT`).filter((v) => v.includes('\r\nUID:birthday-'));
+    const birthPaged = rawBirth.filter((v) => !v.replaceAll('\r\n ', '').includes(`\r\nURL:${settings.siteUrl.replace(/\/$/, '')}/tanjoubi/\r\n`));
+    ok(bdj.e.length > 0 && bdj.e.map((x) => x.v).join('\r\n') === birthPaged.join('\r\n'), `誕生日カレンダー：材料の予定は oshi.ics の誕生日と同じ行（推しキャラのページがある${bdj.e.length}件）`);
+    ok(bdj.e.every((x) => existsSync(`dist${x.p}index.html`) && x.v.replaceAll('\r\n ', '').includes(`\r\nURL:${settings.siteUrl.replace(/\/$/, '')}${x.p}\r\n`)), '誕生日カレンダー：材料の p は、その推しキャラのページ');
+    ok(bdj.h === icsHead(`わたしの推しの誕生日（${settings.siteName}）`) && text.startsWith(`${icsHead(`推し活カレンダー（${settings.siteName}）`)}\r\nBEGIN:VEVENT\r\n`), '誕生日カレンダー：頭の行は oshi.ics と同じ形で、名前だけちがう');
+    ok(!/rakuten|楽天|円/i.test(bdHtml[1]) && !readJson('test/fixture-latest.json').some((x) => bdHtml[1].includes(String(x.name).slice(0, 12))), '誕生日カレンダー：材料に楽天のデータ（商品名・値段・リンク）を入れない');
+    const bdiJs = readFileSync('src/my.js', 'utf8').split("var bdi = document.querySelector('.bdi');")[1].split('// 推し×種類のしおり')[0];
+    ok(bdiJs.includes("'oshi-tanjoubi.ics'") && !/setItem|save\(|fetch\(|XMLHttpRequest|sendBeacon/.test(bdiJs), '誕生日カレンダー：端末の中で .ics を作るだけ（保存しない・送らない）');
+    // buildIcs は、頭の行・予定の行・終わりの行を CRLF でつないだもの
+    const evs2 = [{ uid: 'a', mmdd: '02-29', summary: 'う'.repeat(40), url: settings.siteUrl }, { uid: 'b', from: '2026-12-30', summary: 'b', url: settings.siteUrl }];
+    ok(buildIcs({ name: 'テスト', stamp: '20261023T000000Z', events: evs2 }) === [icsHead('テスト'), ...evs2.map((e) => icsVevent(e, '20261023T000000Z')), 'END:VCALENDAR', ''].join('\r\n'), 'スマホのカレンダー：分けた関数をつなぐと buildIcs と同じ');
     const long = buildIcs({ name: 'テスト', stamp: '20261023T000000Z', events: [{ uid: 'x', mmdd: '12-31', summary: 'あ'.repeat(40) + ',;\\', url: `${settings.siteUrl}tanjoubi/` }] });
     const unf = long.replaceAll('\r\n ', '');
     ok(long.split('\r\n').every((l) => Buffer.byteLength(l) <= 75) && unf.includes(`SUMMARY:${'あ'.repeat(40)}\\,\\;\\\\\r\n`) && unf.includes('DTEND;VALUE=DATE:20250101'), 'スマホのカレンダー：長い名前は字の途中で切らずに折り返す・記号を逃がす・年をまたぐ');

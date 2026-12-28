@@ -27,34 +27,39 @@ const ymd = (s) => s.replace(/-/g, '');
 // その日の翌日（YYYYMMDD）
 const dayAfter = (y, m, d) => new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10).replace(/-/g, '');
 
+// 頭の行（BEGIN:VCALENDAR〜X-WR-TIMEZONE）。折り返した行を CRLF でつないだ文字
+export function icsHead(name) {
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//nyuka-techo.com//oshi-calendar//JA', 'CALSCALE:GREGORIAN', `X-WR-CALNAME:${esc(name)}`, 'X-WR-TIMEZONE:Asia/Tokyo'].map(fold).join('\r\n');
+}
+
+// 1つの予定（BEGIN:VEVENT〜END:VEVENT）。折り返した行を CRLF でつないだ文字。e の形は buildIcs の events と同じ
+export function icsVevent(e, stamp) {
+  let when;
+  if (e.mmdd) {
+    const [m, d] = e.mmdd.split('-');
+    const leap = e.mmdd === '02-29';
+    // 2024年（うるう年）からくり返す
+    when = [`DTSTART;VALUE=DATE:2024${m}${leap ? '29' : d}`, `DTEND;VALUE=DATE:${dayAfter(2024, Number(m), Number(leap ? 29 : d))}`, leap ? 'RRULE:FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=-1' : 'RRULE:FREQ=YEARLY'];
+  } else {
+    const last = e.to && e.to > e.from ? e.to : e.from;
+    const [y, m, d] = last.split('-').map(Number);
+    when = [`DTSTART;VALUE=DATE:${ymd(e.from)}`, `DTEND;VALUE=DATE:${dayAfter(y, m, d)}`];
+  }
+  return [
+    'BEGIN:VEVENT',
+    `UID:${e.uid}@nyuka-techo.com`,
+    `DTSTAMP:${stamp}`,
+    ...when,
+    `SUMMARY:${esc(e.summary)}`,
+    ...(e.description ? [`DESCRIPTION:${esc(e.description)}`] : []),
+    `URL:${e.url}`,
+    'TRANSP:TRANSPARENT',
+    'END:VEVENT',
+  ].map(fold).join('\r\n');
+}
+
 // events：毎年くり返す1日の予定 { uid, mmdd: 'MM-DD', summary, url }（2月29日は「2月の最後の日」にする）か、
 // 1回だけの予定 { uid, from: 'YYYY-MM-DD', to?: 'YYYY-MM-DD', summary, url, description? }（DTEND は to か from の翌日）
 export function buildIcs({ name, events, stamp }) {
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//nyuka-techo.com//oshi-calendar//JA', 'CALSCALE:GREGORIAN', `X-WR-CALNAME:${esc(name)}`, 'X-WR-TIMEZONE:Asia/Tokyo'];
-  for (const e of events) {
-    let when;
-    if (e.mmdd) {
-      const [m, d] = e.mmdd.split('-');
-      const leap = e.mmdd === '02-29';
-      // 2024年（うるう年）からくり返す
-      when = [`DTSTART;VALUE=DATE:2024${m}${leap ? '29' : d}`, `DTEND;VALUE=DATE:${dayAfter(2024, Number(m), Number(leap ? 29 : d))}`, leap ? 'RRULE:FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=-1' : 'RRULE:FREQ=YEARLY'];
-    } else {
-      const last = e.to && e.to > e.from ? e.to : e.from;
-      const [y, m, d] = last.split('-').map(Number);
-      when = [`DTSTART;VALUE=DATE:${ymd(e.from)}`, `DTEND;VALUE=DATE:${dayAfter(y, m, d)}`];
-    }
-    lines.push(
-      'BEGIN:VEVENT',
-      `UID:${e.uid}@nyuka-techo.com`,
-      `DTSTAMP:${stamp}`,
-      ...when,
-      `SUMMARY:${esc(e.summary)}`,
-      ...(e.description ? [`DESCRIPTION:${esc(e.description)}`] : []),
-      `URL:${e.url}`,
-      'TRANSP:TRANSPARENT',
-      'END:VEVENT',
-    );
-  }
-  lines.push('END:VCALENDAR');
-  return `${lines.map(fold).join('\r\n')}\r\n`;
+  return `${[icsHead(name), ...events.map((e) => icsVevent(e, stamp)), 'END:VCALENDAR'].join('\r\n')}\r\n`;
 }

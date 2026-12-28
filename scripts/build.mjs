@@ -11,7 +11,7 @@ import { CATEGORIES, categoryOf, productKey, reservationInfo, median, oshiMatche
 import { cardHtml, marksFor, searchFormHtml, oshiChipsHtml, searchHref } from './lib/view.mjs';
 import { activeSeasons, seasonMatcher, nextBirthday, mdLabel } from './lib/season.mjs';
 import { AREAS, regionOf, isGotouchi, prefId } from './lib/region.mjs';
-import { buildIcs } from './lib/ics.mjs';
+import { buildIcs, icsHead, icsVevent } from './lib/ics.mjs';
 import { mergeGotouchiSeen, PREF_IDS } from './lib/gotouchi-seen.mjs';
 import { KINDS, CELLS, mergeBingo, mergeSummary, nextMonthDay } from './lib/bingo.mjs';
 import { decoCss, DECO_STYLES } from '../src/deco/deco.mjs';
@@ -2379,6 +2379,20 @@ if (collabWorks.length) {
 }
 
 // ---- 推しキャラの誕生日カレンダー ----
+// スマホのカレンダーに入れる誕生日の予定（日付の順）。/calendar/oshi.ics と、/tanjoubi/ の「わたしの推しの誕生日だけ」で同じものを使う。
+// p は推しキャラのページの場所（ページがない推しキャラは ''。わたしの推しに入らない）
+const ICS_STAMP = '20261023T000000Z';
+const icsBirthdays = [...birthdays].sort((a, b) => a.o.birthday.localeCompare(b.o.birthday)).map((b) => {
+  const p = oshiPageSet.has(`${b.c.slug}/${b.o.slug}`) ? `/${b.c.slug}/${b.o.slug}/` : '';
+  return { p, e: { uid: `birthday-${b.c.slug}-${b.o.slug ?? b.c.slug}`, mmdd: b.o.birthday, summary: `${b.o.name}の誕生日`, url: `${SITE}${p || '/tanjoubi/'}` } };
+});
+// 「わたしの推しの誕生日だけ」のボタンと材料（このサイトが決めた誕生日だけ。楽天のデータは入れない）。
+// わたしの推しの誕生日がある端末だけ src/my.js がボタンを出し、押すと端末の中で .ics を作る（どこにも送らない）
+const bdicsList = icsBirthdays.filter((x) => x.p).map(({ p, e }) => ({ p, v: icsVevent(e, ICS_STAMP) }));
+const BDICS = bdicsList.length
+  ? '<p class="bdi" hidden><button type="button">わたしの推しの誕生日だけを、スマホのカレンダーに入れる</button></p>' +
+    `<script type="application/json" id="bdics">${JSON.stringify({ h: icsHead(`わたしの推しの誕生日（${settings.siteName}）`), e: bdicsList }).replace(/</g, '\\u003c')}</script>`
+  : '';
 if (birthdays.length) {
   const soon = birthdays.filter((b) => b.days <= BIRTHDAY_SOON && b.items.length);
   const works = [...new Set(birthdays.map((b) => b.c.name))];
@@ -2401,7 +2415,7 @@ if (birthdays.length) {
           (b) =>
             `<li><time>${mdLabel(b.o.birthday)}</time><a href="${esc(oshiHref(b.c, b.o))}">${esc(b.o.name)}</a><span>${esc([b.c.name !== b.o.name ? b.c.name : '', b.o.birthdayNote ?? ''].filter(Boolean).join('・'))}</span></li>`,
         )
-        .join('')}</ul><p class="more"><a href="/calendar/oshi.ics">推しキャラの誕生日と予定を、スマホのカレンダーに入れる</a>／<a href="/calendar/">推し活カレンダー</a></p><p class="asof">誕生日は公式で使われている日です</p></section>`,
+        .join('')}</ul><p class="more"><a href="/calendar/oshi.ics">推しキャラの誕生日と予定を、スマホのカレンダーに入れる</a>／<a href="/calendar/">推し活カレンダー</a></p>${BDICS}<p class="asof">誕生日は公式で使われている日です</p></section>`,
     decoParts: soon.length ? ['birthday'] : [],
     tsugi: [{ why: '誕生日の飾り', links: yomiLinks(yomiTanjoubi(null).slice(0, 1)) }],
   });
@@ -2436,12 +2450,7 @@ const kaikataDays = chars
   .sort((a, b) => a.e.from.localeCompare(b.e.from) || workOrder(a.c.slug) - workOrder(b.c.slug) || a.i - b.i);
 // スマホのカレンダーに入れる予定：推しキャラの誕生日と季節のイベント（毎年くり返す）、買い方メモの予定（1回だけ）
 const icsEvents = [
-  ...[...birthdays].sort((a, b) => a.o.birthday.localeCompare(b.o.birthday)).map((b) => ({
-    uid: `birthday-${b.c.slug}-${b.o.slug ?? b.c.slug}`,
-    mmdd: b.o.birthday,
-    summary: `${b.o.name}の誕生日`,
-    url: `${SITE}${oshiPageSet.has(`${b.c.slug}/${b.o.slug}`) ? `/${b.c.slug}/${b.o.slug}/` : '/tanjoubi/'}`,
-  })),
+  ...icsBirthdays.map((x) => x.e),
   ...seasons
     .filter((s) => s.event)
     .map((s) => ({ uid: `season-${s.slug}`, mmdd: s.event, summary: s.name, url: `${SITE}${seasonPages.some((x) => x.s.slug === s.slug) ? `/${s.slug}/` : '/calendar/'}` })),
@@ -3049,7 +3058,7 @@ files.set(
 // YouTube の公式ロゴ（src/brand/。1バイトも変えない）
 files.set('youtube-logo.svg', readFileSync('src/brand/youtube-logo.svg'));
 // スマホのカレンダーに入れるファイル（推しキャラの誕生日・季節のイベント・買い方メモの予定）。このサイトが決めた日だけで、楽天のデータは入れない
-if (icsEvents.length) files.set('calendar/oshi.ics', buildIcs({ name: `推し活カレンダー（${settings.siteName}）`, stamp: '20261023T000000Z', events: icsEvents }));
+if (icsEvents.length) files.set('calendar/oshi.ics', buildIcs({ name: `推し活カレンダー（${settings.siteName}）`, stamp: ICS_STAMP, events: icsEvents }));
 // SNSで共有したときの画像（1200×630）
 files.set('og.png', readFileSync('src/og.png'));
 // サイトの絵（Canva で作った絵を WebP にしたもの。見た目の案の CSS が background で使う）
