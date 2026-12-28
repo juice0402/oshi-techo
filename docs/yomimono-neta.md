@@ -57,7 +57,7 @@
 - [x] フラスタ（フラワースタンド）を連名で贈る（PR #157・2026-12-07）
 - [x] ぬい撮り・アクスタ撮りの撮り方（PR #167・2026-12-11）
 - [x] 推しの写真のプリント（L判・2L・ましかく）（PR #175・2026-12-14）
-- [x] グッズを日焼け・湿気・ほこりから守る（PR #◯・2026-12-28）
+- [x] グッズを日焼け・湿気・ほこりから守る（PR #179・2026-12-28）
 - [ ] 推し活の予算の立て方と記録［atsumeru］— 推し活のお金を月ごとに決めて記録したい人に。道具：月の推し活の予算と、買った物・行く予定の合計から、残りと来月にまわる分／資料：https://www.shiruporuto.jp/public/document/container/kakeibo_kotsu/（家計簿を続ける考え方）・https://www.shiruporuto.jp/public/document/container/hitori_kurashi/hitori_kurashi_003.html（固定費と変動費）。お金をふやす話・借りる話は書かない。棚：家計簿のノート・推し活用のノート
 - [ ] 【ゲーム】Switch 2 の microSD Express の選び方［game］— Switch 2 の保存の容量が足りるか、どのカードが使えるか。道具：本体の256GBと、遊ぶソフトの容量（入れる形。例の数字は公式の表から）から、カードが何GBいるか／資料：https://www.nintendo.com/jp/games/microsd-express/index.html（使えるのは microSD Express だけ・2TB まで）・https://www.nintendo.com/jp/hardware/switch2/index.html（本体256GB）・https://www.nintendo.com/jp/games/howtodl/index.html（ソフトの容量の例。2026年5月時点）・https://support.nintendo.com/jp/switch2/mastery/data/free/index.html（空き容量の確かめ方・移し方）。corner: "game"。棚：microSD Express カード（ふつうの microSD は「Switch 2 では使えない」の商品だけ外す excludeRe）
 - [ ] 【ゲーム】ゲーム用のモニター・テレビの大きさと見る距離［game］— 推しのゲームを遊ぶ画面の大きさと置き場所。道具：画面の大きさ（型）と解像度から、画面の高さと見る距離のめやす（メーカーの「高さの約1.5倍・約3倍」）／資料：https://cs.sharp.co.jp/faq/qa?qid=113171（型ごとの画面の高さと見る距離）・https://support.sony.jp/electronics/support/articles/S1110278023320（見る距離のめやす）・https://www.mhlw.go.jp/content/000580827.pdf（机で見るときの40cm以上）。kyuukei の記事と重ねず、画面の大きさと距離だけ。corner: "game"。棚：モニターアーム・テレビ台・モニター
